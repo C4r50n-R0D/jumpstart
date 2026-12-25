@@ -2,13 +2,15 @@
 
 # MyJumpStart
 
+![Downloads](https://img.shields.io/github/downloads/C4r50n-R0D/jumpstart/total?label=downloads&color=14523f)
+
 MyJumpStart gives a small business or nonprofit a private map of its own work: who people are, what was promised, what's due, and which document proves it. An AI assistant uses that map through an MCP server and a set of skills. It's free and open source.
 
 ## Get started
 
 You need the [Claude desktop app](https://claude.com/download) for Mac or Windows. You don't need a terminal.
 
-1. **Download** [MyJumpStart.mcpb](../../raw/download/MyJumpStart.mcpb).
+1. **Download** [MyJumpStart.mcpb](../../releases/latest/download/MyJumpStart.mcpb).
 2. **Double-click it** and choose Install. Leave the settings blank for now. Claude warns that file installs aren't checked by Anthropic, so install only a copy you got from here.
 3. **Start a new chat and say:** "Help me get started with MyJumpStart."
 
@@ -144,7 +146,7 @@ Any other MCP client that starts local servers can run:
 uv run --project /path/to/jumpstart jumpstart --workspace /path/to/workspace serve
 ```
 
-Run the tests with `uv run pytest`. Each push to `main` rebuilds the installer and replaces the copy on the `download` branch.
+Run the tests with `uv run pytest`. Each push to `main` rebuilds the newest installer on the `download` branch. A new version number in `manifest.json` also makes a release, which is what the download links use. The website is `docs/index.html`, served by GitHub Pages.
 
 ## Contributing and license
 

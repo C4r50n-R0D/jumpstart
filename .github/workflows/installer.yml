@@ -1,5 +1,5 @@
 name: Installer
-# Builds the desktop installer and keeps it on the "download" branch, so the plugin folder holds readable source only.
+# Builds the desktop installer releases each new version, and keeps the newest on the "download" branch, so the plugin folder holds readable source only.
 on:
   push:
     branches: [main]
@@ -14,6 +14,15 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv run --locked pytest -q
       - run: npx --yes @anthropic-ai/mcpb@2.1.2 pack . "$RUNNER_TEMP/MyJumpStart.mcpb"
+      - name: Release a new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="v$(python3 -c 'import json; print(json.load(open("manifest.json"))["version"])')"
+          # Releases count downloads, so an existing one is never replaced.
+          gh release view "$version" > /dev/null 2>&1 ||
+            gh release create "$version" "$RUNNER_TEMP/MyJumpStart.mcpb" --target "$GITHUB_SHA" --title "MyJumpStart ${version#v}" \
+              --notes "Download MyJumpStart.mcpb, double-click it and choose Install. You need the Claude desktop app for Mac or Windows."
       - name: Replace the download
         run: |
           git switch --orphan download
