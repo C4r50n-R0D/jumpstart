@@ -7,7 +7,7 @@ Five steps over about a month. Follow them yourself, or use them to help another
 - [ ] Choose a goal with a date, such as a grant due next month
 - [ ] Name the owner and who approves anything that goes out
 - [ ] List what must stay out: health, personnel, legal and client case records
-- [ ] Install Jumpstart Commons and try the sample organization
+- [ ] Install MyJumpStart and try the sample organization
 
 **Done when** you can say the goal, the owner and the off-limits list in one minute. If there's no goal with a date, wait until there is.
 

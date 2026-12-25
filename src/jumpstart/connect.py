@@ -303,7 +303,7 @@ class Google:
 
     def calendar(self, chosen: dict) -> int:
         out, count = icalendar.Calendar(), 0
-        out.add("prodid", "-//Jumpstart Commons//EN")
+        out.add("prodid", "-//MyJumpStart//EN")
         out.add("version", "2.0")
         now = datetime.now(timezone.utc)
         for calendar in chosen["calendars"]:

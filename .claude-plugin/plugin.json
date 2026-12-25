@@ -1,10 +1,10 @@
 {
   "name": "jumpstart-kit",
-  "displayName": "Jumpstart Commons",
+  "displayName": "MyJumpStart",
   "version": "0.3.0",
   "description": "Links a small organization's mail, Slack, calendar, contacts and documents into one private graph, with skills for grants, RFPs, new engagements, social media, weekly briefs and payroll checks",
   "author": {
-    "name": "The Jumpstart Commons contributors"
+    "name": "The MyJumpStart contributors"
   },
   "license": "Apache-2.0",
   "keywords": [

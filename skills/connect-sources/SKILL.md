@@ -1,6 +1,6 @@
 ---
 name: connect-sources
-description: Connect Jumpstart Commons to Slack or Google Workspace (Gmail, Calendar, Drive) with read-only access to chosen channels, labels and folders. Use when someone wants live data instead of exports, or a connection has stopped working.
+description: Connect MyJumpStart to Slack or Google Workspace (Gmail, Calendar, Drive) with read-only access to chosen channels, labels and folders. Use when someone wants live data instead of exports, or a connection has stopped working.
 ---
 
 # Connect Slack or Google

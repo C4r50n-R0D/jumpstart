@@ -1,1 +1,1 @@
-"""Jumpstart Commons: a private business graph served over MCP."""
+"""MyJumpStart: a private business graph served over MCP."""
