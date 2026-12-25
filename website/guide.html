@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MyJumpStart first-time setup</title>
-<meta name="claude:search" content="Click-through demo of setting up MyJumpStart for the first time: opening the downloaded file, installing it, greeting Claude, trying a practice food pantry, setting up an organization, dragging in files and getting a first answer. A mock app window sits beside a list of seven steps, and each reply opens to show the recorded output. White Swiss-style page with deep green accents.">
+<meta name="claude:search" content="Click-through demo of setting up MyJumpStart for the first time: opening the downloaded file, installing it, greeting Claude, trying a practice food pantry, setting up an organization, dragging in files and getting a first answer. A mock app window sits beside a list of seven steps, and each reply opens to show the recorded output. Airy white page with rounded shapes and deep green accents.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light;--ink:#000;--quiet:#595959;--rule:#c9c9cc;--grey:#f4f5f4;--soft:#cfe8dc;--deep:#14523f}
+:root{color-scheme:light;--ink:#10201a;--quiet:#56645d;--rule:#e3e9e6;--grey:#f3f7f5;--soft:#dcefe6;--deep:#14523f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,p,ol,ul{margin:0}ol,ul{padding:0;list-style:none}
 main{max-width:1240px;margin:auto;padding:24px 24px 48px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:0 40px}
 header{grid-column:1/3;border-bottom:1px solid;padding-bottom:18px;margin-bottom:24px}
@@ -41,6 +42,15 @@ pre{margin:4px 0 10px;max-height:260px;overflow:auto;background:var(--grey);padd
 .warn{background:var(--grey);padding:12px;margin:0 0 14px;font-size:15px}.go{margin-top:8px}
 .sub{font-weight:700;margin:0 0 14px}.sub+.files{margin-bottom:26px}
 @media(max-width:820px){main>div:first-of-type{display:contents}.key{order:3}main{display:flex;flex-direction:column;padding:18px 16px 40px}header{margin-bottom:14px}nav ol{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:14px}nav button{display:block;text-align:center;border-bottom:1px solid;padding:0}nav button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.view{padding:18px 14px}.win{height:74vh}.act button{flex:1 1 auto}}
+/* Softer shapes */
+header{border:0;padding-bottom:0}h1{font-weight:500;font-size:clamp(30px,4vw,44px);letter-spacing:-.035em}header p,.ai li{color:inherit}b,summary,.sub{font-weight:600}
+nav button{border:0;border-radius:99px;padding:6px 16px;margin-bottom:4px;font-weight:500}.key{padding:0 16px}
+.win{border:1px solid var(--rule);border-radius:26px;overflow:hidden;box-shadow:0 18px 50px -20px #14523f38}
+.bar{background:#fff}.bar i{background:#d3dcd8}
+.act button,.go{border-radius:99px;font-weight:500;padding:8px 20px;border-color:#c9d5cf}.act .main{border-color:var(--deep)}
+.me{border-radius:20px 20px 6px 20px;padding:10px 18px}.ai li,.ai li:last-child{border:0;background:var(--grey);border-radius:14px;padding:10px 16px;margin-bottom:6px}
+.warn,pre{border-radius:16px;padding:14px 18px}.set div{border-radius:12px}.dlg .set{border:0}.files button{border-radius:20px;padding:16px 8px;font-weight:600}
+@media(max-width:820px){nav button{padding:0;margin:0;border:0}.act button{border-radius:22px}.win{border-radius:22px}}
 </style>
 </head>
 <body><main>
