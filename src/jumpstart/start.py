@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import io
 import json
 import os
 import re
@@ -12,13 +13,14 @@ import sys
 import zipfile
 from pathlib import Path, PurePosixPath
 
-from .ingest import TEXT_TYPES, ImportProblem, load_profile
+from .ingest import CONTACT, TEXT_TYPES, ImportProblem, csv_text, load_profile, read_document
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDERS = ("inbox", "slack", "calendar", "documents", "rfps", "budgets", "social", "payroll")
 DROP = "Add files here"
 CALL = re.compile(r"\brfps?\b|request for (proposal|application|quote)|\bnofo\b|notice of funding|grant (call|guidelines)|"
                   r"call for (proposals|applications)", re.I)
+OURS = re.compile(r"\b(in )?response to\b|\bsubmitted (by|to)\b|\bprepared (by|for)\b|\bwe are pleased\b|\bour proposal\b", re.I)
 MAX_UNZIPPED = 2_000_000_000
 
 
@@ -120,7 +122,7 @@ def place(workspace: Path, file: Path) -> str:
     elif kind == ".ics":
         folder = "calendar"
     elif kind in TEXT_TYPES:
-        folder = "rfps" if CALL.search(re.sub(r"[_-]+", " ", file.stem)) else "documents"
+        folder = "rfps" if is_call(file) else "documents"
     elif kind == ".csv":
         folder = csv_folder(file)
         if folder == "contacts.csv":
@@ -133,10 +135,20 @@ def place(workspace: Path, file: Path) -> str:
     return move(file, workspace / folder).relative_to(workspace).as_posix()
 
 
+def is_call(file: Path) -> bool:
+    """An RFP or grant call, by its name or by how it opens. A past proposal also names the call it answers."""
+    if CALL.search(re.sub(r"[_-]+", " ", file.stem)):
+        return True
+    try:
+        opening = " ".join(read_document(file)[:3000].split())[:400]
+    except Exception:  # the import explains files it can't read
+        return False
+    return bool(CALL.search(opening)) and not OURS.search(opening)
+
+
 def csv_folder(file: Path) -> str:
-    with file.open(newline="", encoding="utf-8-sig", errors="replace") as handle:
-        heads = {h.strip().lower() for h in next(csv.reader(handle), [])}
-    if {"name", "email"} <= heads:
+    heads = {h.strip().lower() for h in next(csv.reader(io.StringIO(csv_text(file), newline="")), [])}
+    if heads & set(CONTACT["email"]) and heads & {*CONTACT["name"], "first name"}:
         return "contacts.csv"
     if {"category", "requested"} <= heads:
         return "budgets"

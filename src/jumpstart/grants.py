@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import csv
 import re
 from datetime import datetime
 from html import unescape
@@ -10,6 +9,7 @@ from pathlib import Path
 
 import requests
 
+from .ingest import read_rows, slug
 from .work import Problem
 
 API = "https://api.grants.gov/v1/api/"
@@ -24,7 +24,8 @@ def ask(path: str, body: dict, post=None) -> dict:
         reply.raise_for_status()
         data = reply.json()
     except (requests.RequestException, ValueError) as error:
-        raise Problem(f"Grants.gov could not be reached: {error}") from error
+        raise Problem("Grants.gov could not be reached. Check the internet connection and try again in a few minutes. "
+                      f"({type(error).__name__})") from error
     if data.get("errorcode"):
         raise Problem(f"Grants.gov refused the request: {data.get('msg')}")
     return data.get("data") or {}
@@ -79,12 +80,13 @@ def check_budget(workspace: Path, file: str, ceiling: float | None, indirect_lim
     """Add up a budget CSV (category, item, basis, requested, match) and compare it with the funder's limits."""
     base = (workspace / "budgets").resolve()
     path = (base / file).resolve()
+    if not path.is_file():  # people say "the Hollis budget", not the file's full name
+        near = [p for p in base.glob("*.csv") if slug(file.removesuffix(".csv")) in slug(p.stem)] if slug(file) else []
+        path = near[0].resolve() if len(near) == 1 else path
     if not path.is_relative_to(base) or not path.is_file():
         there = sorted(p.name for p in base.glob("*.csv")) if base.is_dir() else []
         raise Problem(f"No budget called {file!r} in budgets/. Found: {', '.join(there) or 'none'}.")
-    with path.open(newline="", encoding="utf-8-sig") as handle:
-        rows = [{(k or "").strip().lower(): (v or "").strip() for k, v in r.items() if isinstance(v, str)}
-                for r in csv.DictReader(handle)]
+    rows = read_rows(path)
     if not rows or not {"category", "item", "requested"} <= set(rows[0]):
         raise Problem("The budget needs the columns category, item, basis, requested and match.")
     flags, categories, seen = [], {}, set()
@@ -119,7 +121,7 @@ def check_budget(workspace: Path, file: str, ceiling: float | None, indirect_lim
     if match_required is not None and match < requested * match_required / 100:
         flags.append(f"Match is ${match:,.2f}. {match_required}% of the request is "
                      f"${requested * match_required / 100:,.2f}.")
-    return {"requested": requested, "match": match, "project_total": round(requested + match, 2),
+    return {"file": path.name, "requested": requested, "match": match, "project_total": round(requested + match, 2),
             "by_category": categories, "indirect_percent_of_direct": rate, "flags": flags,
             "note": "Indirect is measured against all requested direct costs, and match against the request. Funders "
                     "define both differently, so compare with the call. The amounts were added up, not judged."}

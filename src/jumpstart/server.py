@@ -212,11 +212,11 @@ def build(home: Path) -> MCPServer:
 
     @tool(READ)
     def weekly_brief(start: str | None = None, days: int = 7) -> dict[str, Any]:
-        """Meetings with their background, deadlines, planned posts, and emails still waiting for a reply.
+        """Meetings with their background, deadlines, planned posts, dates in saved RFPs, and emails still waiting for a reply.
         start is a date like 2027-01-04 and defaults to today."""
         with open_store() as store:
             first = work.day(start, "Start") if start else work.today_in(store)
-            return work.brief(store, first, max(1, min(days, 31)))
+            return work.brief(store, here(), first, max(1, min(days, 31)))
 
     @tool(READ)
     def review_rfp(document: str) -> dict[str, Any]:

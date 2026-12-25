@@ -52,7 +52,7 @@ Drop files in the "Add files here" folder and say "Update my records". Each file
 
 | Folder or file | What goes in |
 | --- | --- |
-| `contacts.csv` | name, email, organization, role |
+| `contacts.csv` | name, email, organization, role, or a contacts export from Google or Outlook |
 | `inbox/` | `.mbox` mail exports or `.eml` messages. A Google Takeout .zip works too |
 | `slack/` | a Slack export (drop in the .zip) |
 | `calendar/` | `.ics` calendar exports |

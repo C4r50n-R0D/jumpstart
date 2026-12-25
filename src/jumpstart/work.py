@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import csv
 import re
 import uuid
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from .ingest import read_document
+from .ingest import read_day, read_document, read_rows
 from .store import Store, words
 
 
@@ -50,7 +49,26 @@ def waiting_on_us(store: Store, today: date, days: int = 21) -> list[dict]:
     ]
 
 
-def brief(store: Store, start: date, days: int) -> dict:
+def rfp_dates(store: Store, workspace: Path, start: date, end: date) -> list[dict]:
+    """Dates this week inside saved RFPs and grant calls, so a deadline shows even if nobody tracked it."""
+    out = []
+    for doc in store.of_type("document"):
+        if doc.get("kind") != "rfp":
+            continue
+        tracked = [n["status"] for rel, n in store.neighbors(doc["id"], ("asked for in",))]
+        if any(status in ("declined", "lost") for status in tracked):
+            continue
+        try:
+            text = read_document(workspace / doc["source"])
+        except Exception:  # moved or unreadable since the last sync, which reports it
+            continue
+        for found in dates_in(text):
+            if start.isoformat() <= found["date"] <= end.isoformat():
+                out.append({"date": found["date"], "text": found["text"], "rfp": doc["name"], "id": doc["id"]})
+    return sorted(out, key=lambda d: d["date"])
+
+
+def brief(store: Store, workspace: Path, start: date, days: int) -> dict:
     end = start + timedelta(days=days - 1)
     own = store.meta("own_org")
     meetings = []
@@ -82,6 +100,7 @@ def brief(store: Store, start: date, days: int) -> dict:
         "from": start.isoformat(), "to": end.isoformat(), "meetings": meetings,
         "due": [{"type": n["type"], "name": n["name"], "due": n["date"], "status": n["status"], "id": n["id"],
                  "overdue": n["date"] < start.isoformat()} for n in due],
+        "dates_in_rfps": rfp_dates(store, workspace, start, end),
         "waiting_on_us": waiting_on_us(store, start),
     }
 
@@ -94,7 +113,9 @@ QUESTION = re.compile(
     r"^(describe|explain|demonstrate|summarize|outline|identify|state|attach|submit|include|list|provide|tell us|"
     r"answer)\b", re.I)
 EXPECTED = re.compile(r"\b(should|are expected to|is expected to|may not|cannot|no more than|not to exceed|up to)\b", re.I)
-DATE = re.compile(rf"\b({'|'.join(MONTHS)})\s+(\d{{1,2}}),?\s+(\d{{4}})\b|\b(\d{{4}})-(\d\d)-(\d\d)\b|\b(\d{{1,2}})/(\d{{1,2}})/(\d{{4}})\b", re.I)
+MONTH = "|".join(f"{m[:3]}(?:{m[3:]}|t)?\\.?" if m == "September" else f"{m[:3]}(?:{m[3:]})?\\.?" for m in MONTHS)
+DATE = re.compile(rf"\b({MONTH})\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b|\b(\d{{4}})-(\d\d)-(\d\d)\b|\b(\d{{1,2}})/(\d{{1,2}})/(\d{{4}})\b"
+                  rf"|\b(\d{{1,2}})(?:st|nd|rd|th)?\s+({MONTH})\s+(\d{{4}})\b", re.I)
 
 
 def sentences(text: str) -> list[tuple[str, str]]:
@@ -111,13 +132,19 @@ def sentences(text: str) -> list[tuple[str, str]]:
     return out
 
 
+def month_number(name: str) -> int:
+    return [m[:3] for m in MONTHS].index(name[:3].title()) + 1
+
+
 def dates_in(text: str) -> list[dict]:
     found = {}
     for section, sentence in sentences(text):
         for m in DATE.finditer(sentence):
             try:
                 if m[1]:
-                    value = date(int(m[3]), MONTHS.index(m[1].title()) + 1, int(m[2]))
+                    value = date(int(m[3]), month_number(m[1]), int(m[2]))
+                elif m[11]:
+                    value = date(int(m[12]), month_number(m[11]), int(m[10]))
                 elif m[4]:
                     value = date(int(m[4]), int(m[5]), int(m[6]))
                 else:
@@ -244,22 +271,24 @@ def payroll_check(workspace: Path, start: str, end: str) -> dict:
         file = workspace / "payroll" / name
         if not file.exists():
             raise Problem(f"payroll/{name} is missing from the workspace.")
-        with file.open(newline="", encoding="utf-8-sig") as handle:
-            return [{(k or "").strip().lower(): (v or "").strip() for k, v in r.items() if isinstance(v, str)}
-                    for r in csv.DictReader(handle)]
+        return read_rows(file)
 
     staff = {r["name"]: r for r in rows("staff.csv") if r.get("name")}
+    known = {" ".join(name.lower().split()): name for name in staff}
     hours: dict[str, dict[date, float]] = {}
     flags = []
     for number, row in enumerate(rows("timesheets.csv"), 2):
         try:
-            worked, amount = date.fromisoformat(row["date"]), float(row["hours"])
+            worked, amount = read_day(row["date"]), float(row["hours"])
         except (KeyError, ValueError):
+            worked = None
+        if not worked:
             flags.append(f"Line {number} of timesheets.csv has a date or hours that can't be read.")
             continue
         if not first <= worked <= last:
             continue
         name = row.get("name", "")
+        name = known.get(" ".join(name.lower().split()), name)
         if not 0 <= amount <= 24:
             flags.append(f"{name or 'Someone'} has {amount:g} hours on {worked}. It was left out of the total.")
             continue

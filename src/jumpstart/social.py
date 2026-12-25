@@ -6,12 +6,12 @@ scheduling tools offer, saved in social/. Nothing here can publish a post.
 
 from __future__ import annotations
 
-import csv
 import re
 import uuid
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
+from .ingest import read_day, read_rows
 from .store import Store, words
 from .work import Problem, day
 
@@ -29,30 +29,14 @@ COLUMNS = {
     "clicks": ("clicks", "link clicks", "total clicks"),
 }
 NUMBERS = ("impressions", "likes", "comments", "shares", "saves", "clicks")
-FORMATS = ("%m/%d/%Y %H:%M", "%m/%d/%Y", "%m/%d/%Y %I:%M %p", "%Y-%m-%d %H:%M", "%b %d, %Y", "%B %d, %Y")
 STATUSES = ("idea", "draft", "approved", "posted", "dropped")
-
-
-def read_day(text: str) -> date | None:
-    try:
-        return datetime.fromisoformat(text.strip().replace("Z", "+00:00")).date()
-    except ValueError:
-        pass
-    for pattern in FORMATS:
-        try:
-            return datetime.strptime(text.strip(), pattern).date()
-        except ValueError:
-            continue
-    return None
 
 
 def load(workspace: Path) -> tuple[list[dict], list[str]]:
     posts, warnings, seen = [], [], set()
     base = workspace / "social"
     for file in sorted(base.glob("*.csv")) if base.is_dir() else []:
-        with file.open(newline="", encoding="utf-8-sig", errors="replace") as handle:
-            rows = [{(k or "").strip().lower(): (v or "").strip() for k, v in r.items() if isinstance(v, str)}
-                    for r in csv.DictReader(handle)]
+        rows = read_rows(file)
         if not rows:
             continue
         found = {ours: next((c for c in names if c in rows[0]), None) for ours, names in COLUMNS.items()}

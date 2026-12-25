@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
 import mailbox
 import re
@@ -54,9 +55,12 @@ def load_profile(workspace: Path) -> dict:
         raise ImportProblem(f"No profile.json in {workspace}. Set up the organization first.")
     try:
         profile = json.loads(file.read_text("utf-8"))
-        ZoneInfo(profile.get("timezone", "America/New_York"))
-    except (ValueError, KeyError) as error:
+    except ValueError as error:
         raise ImportProblem(f"profile.json can't be used: {error}") from error
+    try:
+        ZoneInfo(profile.get("timezone", "America/New_York"))
+    except (ValueError, KeyError, OSError) as error:
+        raise ImportProblem(f"The time zone {profile['timezone']!r} isn't known. Use a name such as America/Chicago.") from error
     if not profile.get("name"):
         raise ImportProblem("profile.json needs a 'name' for the organization.")
     return profile
@@ -83,7 +87,10 @@ class Importer:
         self._org(self.profile["name"], self.own_domain)
         self.store.add_text(self.own_org, f"{self.profile['name']}. {self.profile.get('mission', '')}")
         texts: list[tuple[str, str]] = []
-        self._contacts()
+        try:
+            self._contacts()
+        except (OSError, csv.Error) as error:  # one bad list must not lose everything else
+            self.warnings.append(f"Skipped contacts.csv: {error}")
         for step in (self._mail, self._slack, self._calendar, self._documents):
             texts += step()
         self._mentions(texts)
@@ -136,9 +143,7 @@ class Importer:
         file = self.root / "contacts.csv"
         if not file.exists():
             return
-        with file.open(newline="", encoding="utf-8-sig") as handle:
-            rows = [{(k or "").strip().lower(): (v or "").strip() for k, v in r.items() if isinstance(v, str)}
-                    for r in csv.DictReader(handle)]
+        rows = [contact(row) for row in read_rows(file)]
         for row in rows:  # organizations first, so every domain is known by its real name
             if row.get("organization"):
                 self._org(row["organization"], row.get("email", "").lower().rpartition("@")[2])
@@ -306,6 +311,57 @@ class Importer:
 
 
 # -- file reading ----------------------------------------------------------
+
+
+def csv_text(file: Path) -> str:
+    """A spreadsheet export as text. Excel saves plain CSV in the Windows alphabet, not UTF-8."""
+    raw = file.read_bytes()
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16", "replace")
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return raw.decode("cp1252", "replace")
+
+
+def read_rows(file: Path) -> list[dict[str, str]]:
+    """The rows of a CSV, with lowercase column names. Blank rows are left out."""
+    rows = [{(k or "").strip().lower(): (v or "").strip() for k, v in row.items() if isinstance(v, str)}
+            for row in csv.DictReader(io.StringIO(csv_text(file), newline=""))]
+    return [row for row in rows if any(row.values())]
+
+
+DAYS = ("%m/%d/%Y", "%m/%d/%y", "%m/%d/%Y %H:%M", "%m/%d/%Y %I:%M %p", "%Y-%m-%d %H:%M", "%b %d, %Y", "%B %d, %Y")
+
+
+def read_day(text: str) -> date | None:
+    """A date as spreadsheets and exports write it. Slashes are read the US way, month first."""
+    text = text.strip()
+    try:
+        return datetime.fromisoformat(text.replace("Z", "+00:00")).date()
+    except ValueError:
+        pass
+    for pattern in DAYS:
+        try:
+            return datetime.strptime(text, pattern).date()
+        except ValueError:
+            continue
+    return None
+
+
+# Column names in contact lists exported from Google and Outlook.
+CONTACT = {
+    "name": ("name", "full name", "display name"),
+    "email": ("email", "email address", "e-mail address", "e-mail 1 - value"),
+    "organization": ("organization", "company", "organization name", "organization 1 - name"),
+    "role": ("role", "job title", "title", "organization title", "organization 1 - title"),
+}
+
+
+def contact(row: dict[str, str]) -> dict[str, str]:
+    out = {ours: next((row[c] for c in names if row.get(c)), "") for ours, names in CONTACT.items()}
+    out["name"] = out["name"] or f"{row.get('first name', '')} {row.get('last name', '')}".strip()
+    return out
 
 
 def mail_text(mail) -> str:
