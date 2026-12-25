@@ -4,7 +4,7 @@
 
 ![Downloads](https://img.shields.io/github/downloads/C4r50n-R0D/jumpstart/total?label=downloads&color=14523f)
 
-MyJumpStart gives a small business or nonprofit a private map of its own work: who people are, what was promised, what's due, and which document proves it. An AI assistant uses that map through an MCP server and a set of skills. It's free and open source.
+MyJumpStart gives a small business or nonprofit a private map of its own work: who people are, what was promised, what's due, and which document proves it. An AI assistant uses that map through an MCP server and a set of skills. It's free and open source. See it on the [website](https://c4r50n-r0d.github.io/jumpstart/).
 
 ## Get started
 
