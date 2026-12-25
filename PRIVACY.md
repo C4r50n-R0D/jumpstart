@@ -15,6 +15,7 @@ Only what you add or connect: mail, calendars, contacts, documents, budgets, soc
 | Your records and the graph built from them | Your MyJumpStart folder, not encrypted | To answer your questions |
 | Passages needed for an answer | The AI provider you use, such as Anthropic | The assistant reads them to reply. That provider's own terms apply. |
 | Grant search words and applicant type | Grants.gov | Only when you search for grants |
+| A request for each public list of open bids, without your search words | SAM.gov's daily file on Amazon S3, and the open data sites of Delaware, Montgomery County (Maryland), Los Angeles, San Francisco and New York City | Only when you search for RFPs. The lists are searched on your computer. |
 | Requests for the items you chose | Slack and Google, read-only | Only if you connect them |
 | Sign-in tokens | Claude's settings, or `~/.config/jumpstart` | To keep a connection working. Each is sent only to the service it belongs to. |
 

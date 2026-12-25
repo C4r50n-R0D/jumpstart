@@ -13,7 +13,7 @@ from mcp import Client
 from jumpstart import ingest
 from jumpstart.ingest import read_document, split_text
 from jumpstart.server import build
-from jumpstart.work import dates_in
+from jumpstart.calls import dates_in
 
 SAMPLE = Path(__file__).parent.parent / "sample" / "riverbend"
 pytestmark = pytest.mark.anyio
@@ -57,7 +57,7 @@ async def test_sync_loads_every_source(call):
     result = await call("sync")
     assert result["warnings"] == []
     assert result["loaded"]["message"] == 11
-    assert result["loaded"]["document"] == 6
+    assert result["loaded"]["document"] == 7
     assert result["loaded"]["organization"] == 5  # four known, plus the newsletter's
 
 
@@ -119,17 +119,17 @@ async def test_brief_has_meetings_background_and_unanswered_mail(call):
 async def test_rfp_review_finds_evidence_and_gaps(call):
     review = await call("review_rfp", document="Community Nutrition Services RFP 2027-04")
     assert "2027-01-22" in [d["date"] for d in review["dates"]]
-    assert len([r for r in review["requirements"] if r["kind"] == "required"]) == 12
+    assert len([r for r in review["requirements"] if r["kind"] == "required"]) == 10
     by = {r["requirement"]: r for r in review["requirements"]}
 
     def status(part):
         return next(r["evidence_match"] for text, r in by.items() if part in text)
 
-    assert status("501(c)(3)") != "no match"
-    assert status("report outcomes every quarter") == "match"
-    assert status("letters of support") != "match"
-    assert status("encrypted") != "match"
-    assert status("mobile produce market") != "no match"
+    assert status("501(c)(3)") == "on topic"
+    assert status("report outcomes every quarter") == "on topic"
+    assert status("letters of support") == "nothing found"
+    assert status("encrypted") == "loosely related"
+    assert status("mobile produce market") == "loosely related"
     insurance = next(r for text, r in by.items() if "liability" in text)
     assert "$1,000,000 per occurrence" in insurance["evidence"][0]["passage"]
     sources = {e["id"] for r in review["requirements"] for e in r["evidence"]}
@@ -186,7 +186,7 @@ async def test_bad_files_are_reported_and_do_not_stop_the_import(workspace, tmp_
     async with Client(build(workspace)) as client:
         result = await Caller(client)("sync")
     assert len(result["warnings"]) == 3
-    assert result["loaded"]["document"] == 6
+    assert result["loaded"]["document"] == 7
 
 
 async def test_missing_profile_is_explained(tmp_path):

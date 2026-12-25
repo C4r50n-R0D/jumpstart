@@ -11,7 +11,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from typing_extensions import TypedDict  # pydantic needs this one before Python 3.12
 
-from . import connect, grants, social, start, work
+from . import connect, grants, opportunities, social, start, work
 from .ingest import ImportProblem, Importer, load_profile
 from .store import Store
 
@@ -57,6 +57,7 @@ def sync_workspace(workspace: Path) -> dict[str, Any]:
 
 def build(home: Path) -> MCPServer:
     server = MCPServer("jumpstart", instructions=INSTRUCTIONS)
+    listings = opportunities.Index(home / ".jumpstart" / "opportunities.db")  # public lists, the same for the sample
 
     def tool(annotations):
         def register(fn):
@@ -106,7 +107,7 @@ def build(home: Path) -> MCPServer:
             "budgets": "grant and bid budgets (.csv)",
             "calendar": "calendar exports (.ics)",
             "documents": "policies, reports, past proposals, certificates",
-            "rfps": "requests for proposals and grant calls",
+            "rfps": "RFPs, RFIs, bids and grant calls",
             "payroll": "staff.csv and timesheets.csv",
         }
         missing = {}
@@ -220,8 +221,9 @@ def build(home: Path) -> MCPServer:
 
     @tool(READ)
     def review_rfp(document: str) -> dict[str, Any]:
-        """Pull the requirements, questions and dates out of an RFP or grant call in the rfps folder and match each
-        one to evidence in the organization's own documents."""
+        """Read an RFP, RFI, bid or grant call from the rfps folder. Says which kind it is and how to answer it, and
+        lists its dates, submission rules, scoring, and each requirement or question with the organization's own
+        evidence, likely shortfalls and any emails that change it."""
         with open_store() as store:
             return work.review_rfp(store, here(), document)
 
@@ -231,7 +233,7 @@ def build(home: Path) -> MCPServer:
         status: Literal["considering", "pursuing", "submitted", "won", "lost", "declined"] = "considering",
         document: str | None = None, notes: str = "",
     ) -> dict[str, Any]:
-        """Save an RFP or grant and its deadline, or update one with the same name."""
+        """Save an RFP, RFI or grant and its deadline, or update one with the same name."""
         with open_store() as store:
             return work.track_opportunity(store, name, due, status, document, notes)
 
@@ -269,6 +271,19 @@ def build(home: Path) -> MCPServer:
     def grant_details(grant_id: str) -> dict[str, Any]:
         """The summary, award size, eligibility and deadline of one grant, by its id from find_grants."""
         return grants.detail(grant_id)
+
+    @tool(OUTSIDE)
+    def find_rfps(keywords: str, state: str = "", rfis_only: bool = False, limit: int = 12) -> dict[str, Any]:
+        """Search open RFPs, RFIs and bids. Covers all federal notices on SAM.gov, plus the state, county and city lists
+        published as open data. Says which lists were searched and links the state's own site for the rest. Use one to
+        three plain words and a two-letter state code. The lists are copied to this computer and searched here, so the
+        words are not sent anywhere. The first search each day downloads about 230 MB and can take a minute."""
+        return listings.search(keywords, state, rfis_only, max(1, min(limit, 40)))
+
+    @tool(READ)
+    def notice_details(id: str) -> dict[str, Any]:
+        """The full text, buyer, deadline and link of one notice from find_rfps."""
+        return listings.details(id)
 
     @tool(READ)
     def check_budget(file: str, award_ceiling: float | None = None, indirect_limit_percent: float | None = None,

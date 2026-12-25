@@ -2,8 +2,8 @@
   "manifest_version": "0.4",
   "name": "myjumpstart",
   "display_name": "MyJumpStart",
-  "version": "0.5.3",
-  "description": "A private map of your organization's work, for grants, RFPs, weekly briefs and more",
+  "version": "0.6.0",
+  "description": "A private map of your organization's work, for grants, RFPs, RFIs, weekly briefs and more",
   "long_description": "MyJumpStart links your mail, calendar, contacts and documents on your own computer, so Claude can prepare your week, answer RFPs, write grants and plan posts from your real records.\n\nAfter you install it, start a new chat and say: **Help me get started with MyJumpStart.**\n\nEvery setting is optional. The first start needs an internet connection and can take a minute or two.",
   "author": {
     "name": "The MyJumpStart contributors"
@@ -93,11 +93,11 @@
     },
     {
       "name": "review_rfp",
-      "description": "Requirements in an RFP or grant call"
+      "description": "Requirements in an RFP, RFI or grant call"
     },
     {
       "name": "track_opportunity",
-      "description": "Saves an RFP or grant and its deadline"
+      "description": "Saves an RFP, RFI or grant and its deadline"
     },
     {
       "name": "start_engagement",
@@ -118,6 +118,14 @@
     {
       "name": "grant_details",
       "description": "Award size, eligibility and deadline of a grant"
+    },
+    {
+      "name": "find_rfps",
+      "description": "Searches open federal, state and local RFPs and RFIs"
+    },
+    {
+      "name": "notice_details",
+      "description": "The full text and deadline of one open notice"
     },
     {
       "name": "check_budget",

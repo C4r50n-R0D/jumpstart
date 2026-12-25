@@ -19,6 +19,13 @@ Questions are due January 8, 2027. Proposals must be received by 4:00 PM on Janu
 - Nutrition education must be offered in English, Spanish and Haitian Creole.
 - The contractor shall report outcomes every quarter, including households served and pounds distributed.
 
+## Scoring
+
+- Experience and past work: 30 points
+- Service plan: 35 points
+- Budget and value: 20 points
+- Community partnerships: 15 points
+
 ## Proposal contents
 
 - Proposals must include an independent audit from the most recent fiscal year.

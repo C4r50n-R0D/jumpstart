@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import re
 import uuid
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from . import calls
 from .ingest import read_day, read_document, read_rows
 from .store import Store, words
 
@@ -52,7 +52,7 @@ def waiting_on_us(store: Store, today: date, days: int = 21) -> list[dict]:
 
 
 def rfp_dates(store: Store, workspace: Path, start: date, end: date) -> list[dict]:
-    """Dates this week inside saved RFPs and grant calls, so a deadline shows even if nobody tracked it."""
+    """Dates this week inside saved RFPs, RFIs and grant calls, so a deadline shows even if nobody tracked it."""
     out = []
     for doc in store.of_type("document"):
         if doc.get("kind") != "rfp":
@@ -64,7 +64,7 @@ def rfp_dates(store: Store, workspace: Path, start: date, end: date) -> list[dic
             text = read_document(workspace / doc["source"])
         except Exception:  # moved or unreadable since the last sync, which reports it
             continue
-        for found in dates_in(text):
+        for found in calls.dates_in(text):
             if start.isoformat() <= found["date"] <= end.isoformat():
                 out.append({"date": found["date"], "text": found["text"], "rfp": doc["name"], "id": doc["id"]})
     return sorted(out, key=lambda d: d["date"])
@@ -108,91 +108,82 @@ def brief(store: Store, workspace: Path, start: date, days: int) -> dict:
     }
 
 
-# -- RFPs --------------------------------------------------------------------
-
-OBLIGATION = re.compile(r"\b(must|shall|is required to|are required to|will be required|required to submit)\b", re.I)
-MONTHS = "January February March April May June July August September October November December".split()
-QUESTION = re.compile(
-    r"^(describe|explain|demonstrate|summarize|outline|identify|state|attach|submit|include|list|provide|tell us|"
-    r"answer)\b", re.I)
-EXPECTED = re.compile(r"\b(should|are expected to|is expected to|may not|cannot|no more than|not to exceed|up to)\b", re.I)
-MONTH = "|".join(f"{m[:3]}(?:{m[3:]}|t)?\\.?" if m == "September" else f"{m[:3]}(?:{m[3:]})?\\.?" for m in MONTHS)
-DATE = re.compile(rf"\b({MONTH})\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b|\b(\d{{4}})-(\d\d)-(\d\d)\b|\b(\d{{1,2}})/(\d{{1,2}})/(\d{{4}})\b"
-                  rf"|\b(\d{{1,2}})(?:st|nd|rd|th)?\s+({MONTH})\s+(\d{{4}})\b", re.I)
+# -- RFPs, RFIs and grant calls ----------------------------------------------
 
 
-def sentences(text: str) -> list[tuple[str, str]]:
-    """(section heading, sentence) pairs."""
-    out, section = [], ""
-    for block in re.split(r"\n\s*\n|\n(?=\s*(?:[-*•]|\(?[a-z0-9]{1,3}[.)]|#)\s*)", text):
-        block = re.sub(r"\s+", " ", block).strip()
-        title = re.match(r"#+\s+(.+)", block)
-        if title:
-            section = title.group(1)
-            continue
-        block = re.sub(r"^(?:[-*•]|\(?[a-z0-9]{1,3}[.)])\s+", "", block)
-        out += [(section, s.strip()) for s in re.split(r"(?<=[.;?!])\s+(?=[A-Z])", block) if s.strip()]
-    return out
+def related_mail(store: Store, name: str, limit: int = 8) -> list[dict]:
+    """Messages whose subject is this call: an answer in one can change a requirement."""
+    title = {w for w in words(name) if not w.isdigit()}
+    out = {}
+    for hit in store.search(name, ("message",), 40):
+        subject = {w for w in words(hit["name"]) if w not in ("re", "fw", "fwd")}
+        if len(title & subject) >= 2 and len(title & subject) / len(subject) >= 0.6 and not hit.get("automated"):
+            out.setdefault(hit["id"], {"from": hit.get("sender"), "date": hit.get("date"), "id": hit["id"], "text": hit["text"][:600]})
+    return sorted(out.values(), key=lambda m: m["date"] or "", reverse=True)[:limit]
 
 
-def month_number(name: str) -> int:
-    return [m[:3] for m in MONTHS].index(name[:3].title()) + 1
+def evidence_for(store: Store, sentence: str) -> dict:
+    needed = words(sentence)
 
+    def passages(types: tuple, least: float) -> list[dict]:
+        found = []
+        for hit in store.search(sentence, types, 3, exclude_kind="rfp"):
+            stems = {w[:5] for w in words(hit["text"])}
+            overlap = sum(w[:5] in stems for w in needed) / max(len(needed), 1)
+            if overlap >= least:
+                found.append({"document": hit["name"], "id": hit["id"], "overlap": round(overlap, 2), "passage": hit["text"][:500]})
+        return sorted(found, key=lambda e: -e["overlap"])[:2]
 
-def dates_in(text: str) -> list[dict]:
-    found = {}
-    for section, sentence in sentences(text):
-        for m in DATE.finditer(sentence):
-            try:
-                if m[1]:
-                    value = date(int(m[3]), month_number(m[1]), int(m[2]))
-                elif m[11]:
-                    value = date(int(m[12]), month_number(m[11]), int(m[10]))
-                elif m[4]:
-                    value = date(int(m[4]), int(m[5]), int(m[6]))
-                else:
-                    value = date(int(m[9]), int(m[7]), int(m[8]))
-            except ValueError:
-                continue
-            found.setdefault((value, sentence), {"date": value.isoformat(), "text": sentence[:240]})
-    return sorted(found.values(), key=lambda d: d["date"])
+    evidence, said = passages(("document",), 0.2), passages(("message",), 0.3)
+    best = evidence[0]["overlap"] if evidence else 0
+    check = [s for e in evidence[:1] if e["overlap"] >= 0.45 for s in calls.shortfalls(sentence, e["passage"])]
+    result = "may fall short" if check else "on topic" if best >= 0.45 else "loosely related" if evidence else "nothing found"
+    if best >= 0.45:
+        missing = calls.not_mentioned(sentence, " ".join(e["passage"] for e in evidence))
+        if missing:
+            check.append(f"Not mentioned in this evidence: {', '.join(missing)}.")
+        ends = calls.ENDS.search(evidence[0]["passage"])
+        if ends and calls.LASTS.search(sentence):
+            check.append(f"It has an end date ({ends[0].strip()}). Make sure it lasts long enough.")
+    out = {"evidence_match": result, "check": check, "evidence": evidence}
+    return out | ({"messages": said} if said else {})
 
 
 def review_rfp(store: Store, workspace: Path, document: str) -> dict:
-    calls = [n for n in store.find(document, "document") if n.get("kind") == "rfp"]
-    node = calls[0] if len(calls) == 1 else one(store, document, "document")
+    found = [n for n in store.find(document, "document") if n.get("kind") == "rfp"]
+    node = found[0] if len(found) == 1 else one(store, document, "document")
     file = (workspace / node["source"]).resolve()
     if not file.is_relative_to(workspace.resolve()) or not file.exists():
         raise Problem(f"{node['source']} is no longer in the workspace. Sync again.")
-    text = read_document(file)
-    seen, requirements = set(), []
-    for section, sentence in sentences(text):
-        kind = ("required" if OBLIGATION.search(sentence) else "question" if QUESTION.match(sentence) or sentence.endswith("?")
-                else "expected" if EXPECTED.search(sentence) else None)
-        if not kind or sentence.lower() in seen:
+    text = calls.mark_headings(read_document(file))
+    kind = calls.kind_of(node["name"], text)
+    seen, requirements, rules, money = set(), [], [], []
+    for section, sentence in calls.sentences(text):
+        asks = ("required" if calls.OBLIGATION.search(sentence)
+                else "question" if calls.QUESTION.search(sentence) or sentence.endswith("?")
+                else "expected" if calls.EXPECTED.search(sentence) else None)
+        if sentence.lower() in seen or not (asks or calls.RULE.search(sentence) or calls.MONEY.search(sentence)):
             continue
         seen.add(sentence.lower())
-        needed = words(sentence)
-        evidence = []
-        for hit in store.search(sentence, ("document",), 3, exclude_kind="rfp"):
-            stems = {w[:5] for w in words(hit["text"])}
-            overlap = sum(w[:5] in stems for w in needed) / max(len(needed), 1)
-            evidence.append({"document": hit["name"], "id": hit["id"], "overlap": round(overlap, 2),
-                             "passage": hit["text"][:500]})
-        evidence.sort(key=lambda e: -e["overlap"])
-        best = evidence[0]["overlap"] if evidence else 0
-        requirements.append({
-            "number": len(requirements) + 1, "kind": kind, "section": section, "requirement": sentence,
-            "evidence_match": "match" if best >= 0.45 else "weak match" if best >= 0.2 else "no match",
-            "evidence": [e for e in evidence if e["overlap"] >= 0.2][:2],
-        })
-    tally = {s: sum(r["evidence_match"] == s for r in requirements) for s in ("match", "weak match", "no match")}
+        if calls.MONEY.search(sentence):
+            money.append(sentence)
+        elif calls.RULE.search(sentence):
+            rules.append(sentence)
+        else:
+            requirements.append({"number": len(requirements) + 1, "kind": asks, "section": section, "requirement": sentence,
+                                 **evidence_for(store, sentence)})
+    results = ("on topic", "may fall short", "loosely related", "nothing found")
+    _, what, advice = calls.KINDS.get(kind, ("", "The kind of request isn't clear from its opening.", "Ask the person what it is."))
+    points = calls.scoring(text)
     return {
-        "rfp": node["name"], "id": node["id"], "dates": dates_in(text), "tally": tally,
-        "requirements": requirements,
-        "note": "Evidence is matched on shared words, not judged. Read each passage: it may cover the topic and "
-                "still fall short of the requirement (a limit too low, a certificate expired). Items are found "
-                "by their wording (must, should, describe, how will you), so read the full call too.",
+        "rfp": node["name"], "id": node["id"], "kind": kind, "what_it_is": what, "how_to_answer": advice,
+        "dates": calls.dates_in(text), "submission_rules": rules, "money": money,
+        "scoring": points, "points_total": sum(p["points"] for p in points),
+        "tally": {s: sum(r["evidence_match"] == s for r in requirements) for s in results},
+        "requirements": requirements, "messages_about_it": related_mail(store, node["name"]),
+        "note": "'On topic' means shared words, not a met requirement, so read each passage and its checks. "
+                "'Nothing found' can mean other words were used, so search again. Messages can change a requirement. Items "
+                "are found by their wording and a table or form can be missed, so read the full call too.",
     }
 
 

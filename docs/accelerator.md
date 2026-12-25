@@ -31,7 +31,7 @@ Five steps over about a month. Follow them yourself, or use them to help another
 
 ## 4. Go after one grant or contract (week 3)
 
-- [ ] Put the call in `rfps/`, or search federal grants with the `grant-writing` skill
+- [ ] Put the call in `rfps/`, or ask for open federal grants, or open RFPs and RFIs in your state
 - [ ] Read the go or no-go, and decide
 - [ ] Draft from your own evidence, and fill every `[NEEDED]` gap
 - [ ] Check the budget against the funder's limits

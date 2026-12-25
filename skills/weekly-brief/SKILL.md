@@ -13,7 +13,7 @@ This needs MyJumpStart's own tools, such as `status`. If they aren't available, 
 4. Write one page:
    - **Do first**: at most three things, each with why it matters this week
    - **Meetings**: when, who, what they want, what we still owe them, one good question to ask
-   - **Deadlines**: overdue first, including planned posts and `dates_in_rfps`. Offer to track an RFP nobody has decided on yet.
+   - **Deadlines**: overdue first, including planned posts and `dates_in_rfps`. Offer to track an RFP or RFI nobody has decided on yet.
    - **Waiting for a reply**: who, what they asked, how long ago
 5. Offer to draft the replies. Drafts only: the person sends them.
 

@@ -1,8 +1,8 @@
 {
   "name": "myjumpstart",
   "displayName": "MyJumpStart",
-  "version": "0.5.3",
-  "description": "Prepares your week, answers RFPs, writes grants, plans posts and checks payroll hours for a small business or nonprofit, from its own mail, calendar, contacts and documents. Records are kept on your computer.",
+  "version": "0.6.0",
+  "description": "Prepares your week, answers RFPs and RFIs, writes grants, plans posts and checks payroll hours for a small business or nonprofit, from its own mail, calendar, contacts and documents. Records are kept on your computer.",
   "author": {
     "name": "The MyJumpStart contributors"
   },
@@ -65,6 +65,12 @@
   "network": {
     "hosts": [
       "api.grants.gov",
+      "s3.amazonaws.com",
+      "data.delaware.gov",
+      "data.montgomerycountymd.gov",
+      "data.lacity.org",
+      "data.sf.gov",
+      "data.cityofnewyork.us",
       "slack.com",
       "accounts.google.com",
       "oauth2.googleapis.com",

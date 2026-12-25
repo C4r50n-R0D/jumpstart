@@ -18,7 +18,8 @@ from .ingest import CONTACT, TEXT_TYPES, ImportProblem, csv_text, load_profile, 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDERS = ("inbox", "slack", "calendar", "documents", "rfps", "budgets", "social", "payroll")
 DROP = "Add files here"
-CALL = re.compile(r"\brfps?\b|request for (proposal|application|quote)|\bnofo\b|notice of funding|grant (call|guidelines)|"
+CALL = re.compile(r"\brf[piq]s?\b|requests? for (proposal|application|quot|information|qualification)|sources sought|"
+                  r"invitations? (for|to) bid|requests? for bids?|\bnofo\b|notice of funding|grant (call|guidelines)|"
                   r"call for (proposals|applications)", re.I)
 OURS = re.compile(r"\b(in )?response to\b|\bsubmitted (by|to)\b|\bprepared (by|for)\b|\bwe are pleased\b|\bour proposal\b", re.I)
 MAX_UNZIPPED = 2_000_000_000

@@ -6,7 +6,7 @@
   slack/           an unzipped Slack export, or what the Slack connection copied
   calendar/*.ics   calendar export
   documents/       .md .txt .docx .pdf
-  rfps/            requests for proposals and grant calls, same formats
+  rfps/            RFPs, RFIs, bids and grant calls, same formats
   payroll/         see payroll.py (never copied into the graph)
 """
 

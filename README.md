@@ -20,12 +20,13 @@ Things to ask the practice organization:
 
 - "Prepare my week starting January 4, 2027."
 - "Should we bid on the Community Nutrition Services RFP?"
+- "Help us answer the home delivery RFI."
 - "Does our Hollis grant budget meet the foundation's rules?"
 - "How did our December posts do, and what should we post in January?"
 - "How are we connected to Green Valley Farms?"
 - "Are timesheets ready for December 21 to January 3?"
 
-This is version 0.5, a working MVP. The Slack and Google connections have been tested against simulated services, not yet a live account.
+This is version 0.6, a working MVP. The Slack and Google connections have been tested against simulated services, not yet a live account.
 
 ## Use it as a Claude plugin
 
@@ -57,12 +58,23 @@ Drop files in the "Add files here" folder and say "Update my records". Each file
 | `slack/` | a Slack export (drop in the .zip) |
 | `calendar/` | `.ics` calendar exports |
 | `documents/` | `.docx` `.pdf` `.md` `.txt` |
-| `rfps/` | RFPs and grant calls, same formats |
+| `rfps/` | RFPs, RFIs, bids and grant calls, same formats |
 | `budgets/` | grant and bid budgets: `.csv` with category, item, basis, requested, match |
 | `social/` | post results: `.csv` from Meta Business Suite, LinkedIn or a scheduling tool |
 | `payroll/` | `staff.csv` and `timesheets.csv`, hours only |
 
 To connect Slack, Gmail, Google Calendar or Google Drive instead of exporting, see [docs/connect.md](docs/connect.md).
+
+## Where it looks for open RFPs and RFIs
+
+| Level | Searched for you | What you get elsewhere |
+| --- | --- | --- |
+| Federal | Every open notice on SAM.gov, from its daily file | |
+| State | Delaware | A link to the official bid site of the other 49 states and DC |
+| County | Montgomery County, Maryland. Los Angeles County and San Francisco, with their cities | Your assistant can look for the county's own page if it can search the web |
+| City | New York City | The same |
+
+These are the governments whose open bid lists we found published as open data. Every answer says which lists were searched. The first search each day downloads about 230 MB. Know another list? [Open an issue](../../issues).
 
 ## Skills
 
@@ -72,7 +84,7 @@ To connect Slack, Gmail, Google Calendar or Google Drive instead of exporting, s
 | `weekly-brief` | Meetings with background, deadlines, mail waiting for a reply |
 | `connect-sources` | Connects Slack or Google Workspace, read-only |
 | `grant-writing` | Finds grants, judges fit, writes the application, budget and reports |
-| `rfp-response` | Go or no-go, compliance matrix, draft built from your evidence |
+| `rfp-response` | Finds open ones. RFPs, bids and quotes: go or no-go, compliance matrix and draft. RFIs: short answers that help shape the RFP |
 | `start-engagement` | Turns a win into a plan with owners and dates |
 | `social-media` | Reviews results, suggests posts from your own facts, keeps a content calendar |
 | `payroll-prep` | Finds timesheet problems before payroll |
@@ -81,7 +93,7 @@ To connect Slack, Gmail, Google Calendar or Google Drive instead of exporting, s
 
 - **Set up:** `status` `set_up` `use_sample` `open_folder` `sync` `connect_slack` `connect_google` `disconnect` `guide`
 - **Look up:** `search` `about` `how_connected` `weekly_brief`
-- **Win funding and work:** `find_grants` `grant_details` `review_rfp` `check_budget` `track_opportunity`
+- **Win funding and work:** `find_grants` `grant_details` `find_rfps` `notice_details` `review_rfp` `check_budget` `track_opportunity`
 - **Deliver:** `start_engagement` `engagements` `set_task_status` `payroll_check`
 - **Social media:** `social_report` `post_ideas` `plan_post`
 
@@ -93,6 +105,7 @@ The full [privacy policy](PRIVACY.md) says what is read, where it goes and how t
 - Passages the assistant looks up go to whichever AI provider you use.
 - No tool sends, submits, posts or pays anything. Slack and Google access is read-only.
 - `find_grants` sends your search words and applicant type to Grants.gov, and nothing else.
+- `find_rfps` copies public bid lists to your computer and searches them there, so your words aren't sent anywhere.
 - Sign-in tokens are kept outside the workspace: in the Claude app's secure settings, or in `~/.config/jumpstart` in files only your user account can read.
 - Timesheets are read when you ask and never copied into the graph.
 - Mail and documents can contain text written to mislead an assistant. The server labels them as information, but keep approvals on for any other tool that can send or pay.
@@ -109,8 +122,9 @@ The full [privacy policy](PRIVACY.md) says what is read, where it goes and how t
 - Connections refresh when you ask for an update, not on their own. Microsoft 365 isn't supported yet.
 - Google Sheets are skipped.
 - `find_grants` covers US federal grants only.
+- `find_rfps` searches every open federal notice, but only the states, counties and cities in the table above. No public list covers them all.
 - Social media results come from exports. Direct connections need each platform to approve the app.
-- RFP matching compares words, not meaning. The skill has the assistant judge each match.
+- RFP matching compares words and simple amounts, not meaning. It can flag $1,000,000 of insurance against a $2,000,000 requirement, but the assistant still has to judge each match.
 - Scanned PDFs need text recognition first.
 - `--http` has no sign-in and listens only on this computer. A hosted version needs accounts and separate storage per customer.
 

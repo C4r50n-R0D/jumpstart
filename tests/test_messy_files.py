@@ -10,7 +10,7 @@ from test_jumpstart import Caller, anyio_backend, call, workspace  # noqa: F401
 from jumpstart.ingest import read_day, read_rows
 from jumpstart.server import build
 from jumpstart.start import DROP
-from jumpstart.work import dates_in
+from jumpstart.calls import dates_in
 
 pytestmark = pytest.mark.anyio
 
