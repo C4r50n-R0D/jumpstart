@@ -149,3 +149,13 @@ async def test_open_folder_makes_and_opens_it(call, home, monkeypatch):
     monkeypatch.setattr(start.subprocess, "Popen", lambda args, **_: opened.append(args))
     await call("open_folder")
     assert opened == [["open", str(home / start.DROP)]] and (home / start.DROP).is_dir()
+
+
+def test_the_download_matches_the_code():
+    with zipfile.ZipFile(ROOT / "download" / "MyJumpStart.mcpb") as bundle:
+        inside = {n: bundle.read(n) for n in bundle.namelist() if n.startswith(("src/", "skills/", "sample/"))
+                  or n in ("manifest.json", "pyproject.toml", "uv.lock", "docs/connect.md", "docs/accelerator.md")}
+    here = {p.relative_to(ROOT).as_posix() for folder in ("src", "skills") for p in (ROOT / folder).rglob("*")
+            if p.is_file() and "__pycache__" not in p.parts}
+    assert here <= set(inside)
+    assert not [n for n, data in inside.items() if (ROOT / n).read_bytes() != data], "Rebuild it. See the README."

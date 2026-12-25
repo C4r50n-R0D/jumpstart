@@ -8,7 +8,7 @@ MyJumpStart gives a small business or nonprofit a private map of its own work: w
 
 You need the [Claude desktop app](https://claude.com/download) for Mac or Windows. You don't need a terminal.
 
-1. **Download** `MyJumpStart.mcpb` from this project's [latest release](../../releases/latest).
+1. **Download** [MyJumpStart.mcpb](../../raw/main/download/MyJumpStart.mcpb).
 2. **Double-click it** and choose Install. Leave the settings blank for now. Claude warns that file installs aren't checked by Anthropic, so install only a copy you got from here.
 3. **Start a new chat and say:** "Help me get started with MyJumpStart."
 
@@ -112,7 +112,7 @@ Any other MCP client that starts local servers can run:
 uv run --project /path/to/jumpstart jumpstart --workspace /path/to/workspace serve
 ```
 
-Run the tests with `uv run pytest`. Build the installer with `npx @anthropic-ai/mcpb pack . MyJumpStart.mcpb`. Pushing a version tag such as `v0.4.0` builds it and adds it to a release.
+Run the tests with `uv run pytest`. After changing anything the installer includes, rebuild it with `npx @anthropic-ai/mcpb pack . download/MyJumpStart.mcpb`. A test fails if it's out of date.
 
 ## Contributing and license
 

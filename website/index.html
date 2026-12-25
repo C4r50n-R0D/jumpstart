@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MyJumpStart</title>
-<meta name="claude:search" content="Draft landing page for MyJumpStart, a free, open source AI toolkit and 30-day accelerator for small businesses and nonprofits. A visitor picks an example question and sees the answer with its sources, then reads the five steps of the accelerator, the jobs it helps with and how records stay private. White Swiss-style page in black Helvetica with soft and deep green accents, line icons and a clickable 30-day timeline of the steps.">
+<meta name="claude:search" content="Draft landing page for MyJumpStart, a free, open source AI toolkit and 30-day accelerator for small businesses and nonprofits. A visitor picks an example question and sees the answer with its sources, then reads the five steps of the accelerator, the jobs it helps with and how records stay private. White Swiss-style page in black Helvetica with soft and deep green accents, line icons and a clickable 30-day timeline of the steps. Buttons download the installer and open a click-through setup guide.">
 <style>
 :root{color-scheme:light;--ink:#000;--paper:#fff;--grey:#f7f7f8;--quiet:#595959;--rule:#c9c9cc;--soft:#cfe8dc;--deep:#14523f}
 *{box-sizing:border-box;min-width:0}
@@ -27,9 +27,14 @@ h1 span{display:block;max-width:12em;text-wrap:balance}
 h1 strong{display:block;color:var(--deep);margin:.02em 0 0 -.055em;font-size:clamp(88px,25.4vw,350px);line-height:.86;padding-bottom:.11em;letter-spacing:-.075em;white-space:nowrap}
 .lead{padding-block:20px 56px;align-items:end}
 .lead p{grid-column:1/8;font-size:clamp(20px,2vw,26px);line-height:1.28;letter-spacing:-.015em}
-.lead a{grid-column:9/13}
+.cta{grid-column:9/13;display:grid;gap:10px}
 .btn{display:flex;align-items:center;min-height:60px;padding:0 20px;background:var(--deep);color:#fff;font-weight:700;font-size:18px;text-decoration:none}
 .btn:hover{text-decoration:underline}
+button.btn{font-family:inherit;border:0;text-align:left;cursor:pointer}.alt{background:var(--soft);color:var(--ink)}
+.end .btn{background:#fff;color:var(--ink)}.end .alt{background:var(--soft)}
+dialog{width:min(1240px,calc(100vw - 32px));height:calc(100dvh - 32px);max-width:none;max-height:none;padding:0;border:0;background:#fff;color:var(--ink)}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0009}
+.shut{display:flex;justify-content:flex-end;background:var(--deep)}.shut button{min-height:48px;padding:0 20px;border:0;background:none;color:#fff;font:inherit;font-weight:700;cursor:pointer}.shut :focus-visible{outline-color:#fff;outline-offset:-5px}
+dialog iframe{flex:1;width:100%;border:0}
 .demo{border-top:4px solid var(--ink)}
 .qs{grid-column:1/5}
 .qs button{display:block;width:100%;min-height:64px;padding:12px 14px;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none;color:inherit;font:inherit;font-size:18px;line-height:1.25;text-align:left;cursor:pointer}
@@ -73,11 +78,11 @@ details p{padding:0 40px 18px 42px}
 .end{margin-top:84px;padding-block:32px 28px;background:var(--deep);color:#fff}.end :focus-visible{outline-color:#fff}
 .end h2{grid-column:1/13;font-size:clamp(38px,6vw,84px);line-height:.92;letter-spacing:-.055em;margin-bottom:28px}
 .end .a{grid-column:1/7;font-size:19px}.end .b{grid-column:9/13}
-.end h3{margin-bottom:6px}
+.end h3{margin:28px 0 6px}
 .end ol{list-style:none;counter-reset:n;margin:0 0 24px;padding:0}.end li{counter-increment:n;display:grid;grid-template-columns:44px 1fr;border-top:1px solid #7fa899;padding:12px 0}.end li:before{content:counter(n);grid-row:1/3;font-weight:700}.end li span{font-size:16px}.end .a p{font-size:16px}
 .end small{grid-column:1/13;border-top:1px solid #7fa899;margin-top:32px;padding-top:12px;font-size:14px}
 @media(max-width:900px){.in{padding-inline:20px}section{padding-top:60px}.end{margin-top:60px}.grid{column-gap:16px}
-.lead{padding-bottom:44px;row-gap:24px}.lead p,.lead a,.qs,.sheet,.head h2,.head p,.half,.end .a,.end .b,.step h3,.step .do,.step .get{grid-column:1/13}
+.lead{padding-bottom:44px;row-gap:24px}.lead p,.cta,.qs,.sheet,.head h2,.head p,.half,.end .a,.end .b,.step h3,.step .do,.step .get{grid-column:1/13}
 .head p{margin-top:12px}.half+.half{margin-top:48px}.end .b{margin-top:24px}.sheet{min-height:0;padding-top:24px}
 .tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.tabs button,.tabs button:first-child,.tabs button:last-child{grid-column:span 1;padding:12px 6px}
 .tabs b{font-size:15px}.tabs span{font-size:13px}
@@ -91,10 +96,10 @@ details p{padding:0 40px 18px 42px}
 <!-- Icons: Lucide, ISC License. See NOTICE. -->
 <svg style="display:none"><symbol id="hand-coins" viewBox="0 0 24 24"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17" /><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9" /><path d="m2 16 6 6" /><circle cx="16" cy="9" r="2.9" /><circle cx="6" cy="5" r="3" /></symbol><symbol id="file-check" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="m9 15 2 2 4-4" /></symbol><symbol id="list-checks" viewBox="0 0 24 24"><path d="M13 5h8" /><path d="M13 12h8" /><path d="M13 19h8" /><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /></symbol><symbol id="calendar-days" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" /></symbol><symbol id="megaphone" viewBox="0 0 24 24"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /><path d="M8 6v8" /></symbol><symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol><symbol id="laptop" viewBox="0 0 24 24"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z" /><path d="M20.054 15.987H3.946" /></symbol><symbol id="file-search" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><circle cx="11.5" cy="14.5" r="2.5" /><path d="M13.3 16.3 15 18" /></symbol><symbol id="user-check" viewBox="0 0 24 24"><path d="m16 11 2 2 4-4" /><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></symbol><symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></symbol><symbol id="link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /><path d="m9 15 6-6" /></symbol><symbol id="calendar-check" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="m9 15 2 2 4-4" /></symbol><symbol id="file-pen-line" viewBox="0 0 24 24"><path d="M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z" /><path d="M14.487 7.858A1 1 0 0 1 14 7V2" /><path d="M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516" /><path d="M8 18h1" /></symbol><symbol id="users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></symbol><symbol id="file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></symbol><symbol id="shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></symbol><symbol id="mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></symbol><symbol id="calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2" /><line x1="8" x2="16" y1="6" y2="6" /><line x1="16" x2="16" y1="14" y2="18" /><path d="M16 10h.01" /><path d="M12 10h.01" /><path d="M8 10h.01" /><path d="M12 14h.01" /><path d="M8 14h.01" /><path d="M12 18h.01" /><path d="M8 18h.01" /></symbol><symbol id="chart-no-axes-column" viewBox="0 0 24 24"><path d="M5 21v-6" /><path d="M12 21V3" /><path d="M19 21V9" /></symbol></svg>
 <header class="in">
-<nav aria-label="Main"><b>MyJumpStart</b><div><a href="#how">How it works</a><a href="#jobs">Jobs</a><a href="#get">Get it</a></div></nav>
+<nav aria-label="Main"><b>MyJumpStart</b><div><a href="#how">How it works</a><a href="#jobs">Jobs</a><a href="#get">Set it up</a></div></nav>
 <h1><span>Put AI to work in your organization in </span><strong>30 days</strong></h1>
 <div class="grid lead"><p>MyJumpStart links your inbox, calendar, Slack and files, then helps you use them to win funding and run your week. It’s free and open source, for small businesses and nonprofits.</p>
-<a class="btn" href="#how">See how it works</a></div>
+<div class="cta"><a class="btn" href="https://github.com/C4r50n-R0D/jumpstart/raw/main/download/MyJumpStart.mcpb">Download MyJumpStart</a><button class="btn alt" data-guide>Click through the setup</button></div></div>
 </header>
 <main>
 <div class="in"><div class="demo grid"><div class="qs" role="tablist" aria-label="Example questions" aria-orientation="vertical"></div>
@@ -123,9 +128,10 @@ details p{padding:0 40px 18px 42px}
 <details name="control"><summary><svg class="ic" aria-hidden="true"><use href="#user-check"/></svg>A person always decides</summary><p>It can’t send, post, sign, submit or pay.</p></details>
 </div></div></div></section>
 
-<section class="end" id="get"><div class="in grid"><h2>Free, and set up in a chat</h2><div class="a"><ol><li><b>Download</b><span>One file for the Claude app on Mac or Windows</span></li><li><b>Double-click it</b><span>Then choose Install</span></li><li><b>Say “Help me get started”</b><span>Claude asks a few questions, then you drag in a few files</span></li></ol><p>Open source under the Apache 2.0 license. The code, the 30-day guide and a practice organization are included. It also works with other assistants that support MCP, a standard way to connect AI to other tools.</p></div><div class="b"><h3>Tell us you’re using it</h3><p>Leave your email to hear about updates. We’re also looking for five teams with a grant or contract deadline coming up to join a pilot.</p></div>
-<small>Draft for review. The download link, email sign-up and contact details still need to be added.</small></div></section>
+<section class="end" id="get"><div class="in grid"><h2>Free, and set up in a chat</h2><div class="a"><ol><li><b>Download the file</b><span>It works in the Claude app on Mac or Windows</span></li><li><b>Double-click it</b><span>Then choose Install</span></li><li><b>Say “Help me get started”</b><span>Claude asks a few questions, then you drag in a few files</span></li></ol><p>Open source under the Apache 2.0 license. The code, the 30-day guide and a practice organization are included. It also works with other assistants that support MCP, a standard way to connect AI to other tools.</p></div><div class="b"><div class="cta"><a class="btn" href="https://github.com/C4r50n-R0D/jumpstart/raw/main/download/MyJumpStart.mcpb">Download MyJumpStart</a><button class="btn alt" data-guide>Click through the setup</button></div><h3>Tell us you’re using it</h3><p>Leave your email to hear about updates. We’re also looking for five teams with a grant or contract deadline coming up to join a pilot.</p></div>
+<small>Draft for review. The download opens for everyone once the code is public. Email sign-up and contact details still need to be added.</small></div></section>
 </main>
+<dialog id="guide" aria-label="Setup guide"><div class="shut"><button>Close the guide</button></div><iframe title="Setup guide"></iframe></dialog>
 <script>
 {const data=[
 {q:"Should we bid on the county RFP?",a:"Yes, if your insurer can quote a higher limit by January 22. Creole interpretation and data protection also need answers.",s:[
@@ -154,5 +160,9 @@ sheet.lastElementChild.innerHTML=data[n].s.map(([i,w,h,x])=>`<li><span><svg clas
 const cells=document.querySelectorAll(".cells i"),steps=document.querySelectorAll(".step");
 useTabs(document.querySelector(".tabs"),n=>{cells.forEach(c=>c.classList.toggle("on",+c.dataset.s===n));steps.forEach((p,i)=>p.hidden=i!==n)});
 cells.forEach(c=>c.addEventListener("click",()=>document.getElementById("s"+c.dataset.s).click()))}
+{const box=document.getElementById("guide"),page=box.querySelector("iframe");
+document.querySelectorAll("[data-guide]").forEach(b=>b.addEventListener("click",()=>{if(!page.src)page.src="guide.html";box.showModal()}));
+addEventListener("message",e=>{if(e.source===page.contentWindow&&e.data==="close-guide")box.close()});
+box.querySelector("button").addEventListener("click",()=>box.close());box.addEventListener("click",e=>{if(e.target===box)box.close()})}
 </script>
 </body></html>
