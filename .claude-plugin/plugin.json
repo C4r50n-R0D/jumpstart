@@ -1,0 +1,43 @@
+{
+  "name": "jumpstart-kit",
+  "displayName": "Jumpstart",
+  "version": "0.3.0",
+  "description": "Links a small organization's mail, Slack, calendar, contacts and documents into one private graph, with skills for grants, RFPs, new engagements, social media, weekly briefs and payroll checks",
+  "author": {
+    "name": "The Jumpstart contributors"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "small-business",
+    "nonprofit",
+    "rfp",
+    "grants",
+    "knowledge-graph"
+  ],
+  "userConfig": {
+    "workspace": {
+      "type": "directory",
+      "title": "Workspace folder",
+      "description": "The folder that holds your mail, calendar and document exports. The sample is in sample/riverbend.",
+      "required": true
+    }
+  },
+  "mcpServers": {
+    "jumpstart": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--quiet",
+        "--no-dev",
+        "--project",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "jumpstart",
+        "serve"
+      ],
+      "env": {
+        "JUMPSTART_WORKSPACE": "${user_config.workspace}",
+        "UV_PROJECT_ENVIRONMENT": "${CLAUDE_PLUGIN_DATA}/venv"
+      }
+    }
+  }
+}

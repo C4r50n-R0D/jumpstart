@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jumpstart</title>
+<meta name="claude:search" content="Draft landing page for Jumpstart, a free, open source AI toolkit and 30-day accelerator for small businesses and nonprofits. A visitor picks an example question and sees the answer with its sources, then reads the five steps of the accelerator, the jobs it helps with and how records stay private. White page with blue ink, a pink example panel and yellow step numbers.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14173a);--ink:light-dark(#1c2a86,#e6e9ff);--pink:light-dark(#fbd3dc,#45213a);--sheet:light-dark(#fff,#1d2150);--canary:#ffe678;--deep:light-dark(#1c2a86,#0d1030);--rule:light-dark(#d3d7ee,#363c74);--focus:light-dark(#c4122f,#ff8a9b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1080px;margin:auto;padding-inline:20px}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}ul,ol{padding:0;list-style:none}
+h1{font-size:clamp(36px,5.6vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h3{font-size:20px;line-height:1.3;font-weight:700}
+h2+p{margin-top:12px;max-width:58ch}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+section{padding-block:80px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:14px}
+nav b{font-size:21px;font-weight:800;letter-spacing:-.02em}
+nav div{display:flex;gap:24px}
+nav a{display:inline-flex;min-height:44px;align-items:center;text-decoration:none}nav a:hover{text-decoration:underline}
+.hero{padding-block:56px 48px}
+.hero h1{max-width:18ch}
+.hero p{margin-top:18px;max-width:56ch;font-size:19px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;margin-top:26px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+.btn:hover{text-decoration:underline}
+.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:28px;padding:28px;border-radius:12px;background:var(--pink)}
+.qs{display:grid;align-content:start;gap:4px}
+.qs button{font:inherit;font-size:16px;line-height:1.35;font-weight:500;text-align:left;min-height:50px;padding:10px 14px;border:0;border-radius:6px;background:none;color:inherit;cursor:pointer}
+.qs button:hover{background:color-mix(in srgb,var(--sheet) 50%,transparent)}
+.qs button[aria-selected=true]{background:var(--sheet);font-weight:700}
+.sheet{background:var(--sheet);border-radius:8px;padding:24px 26px 12px;min-height:350px}
+.sheet>p{font-size:21px;line-height:1.35;font-weight:700;margin-bottom:16px}
+.sheet li{display:grid;grid-template-columns:165px minmax(0,1fr);gap:2px 20px;padding:12px 0;border-top:1px solid var(--rule);font-size:16px}
+.sheet li b{display:block}
+.note{font-size:14px;margin-top:12px}
+.steps{margin-top:40px}
+.steps li{display:grid;grid-template-columns:48px minmax(0,1.55fr) minmax(0,1fr);gap:0 28px;padding-bottom:40px;position:relative}
+.steps li:last-child{padding-bottom:0}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:23px;top:48px;bottom:0;border-left:2px solid var(--rule)}
+.steps i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--canary);color:#1c2a86;font:800 20px/1 "Schibsted Grotesk",system-ui,sans-serif}
+.steps span{font-size:15px;display:block}
+.steps h3{font-size:22px;margin-bottom:6px}
+.steps .get{padding-top:2px}.steps .get b{font-size:15px;display:block;font-weight:500}.steps .get p{font-weight:700}
+.jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 40px;margin-top:36px}
+.jobs h3,.keep h3{margin-bottom:6px}
+.line{border-top:1px solid var(--rule)}
+.keep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:32px}
+.end{background:var(--deep);color:#fff}
+.end .in{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 64px}
+.end p{margin-top:12px;max-width:52ch}
+.end small{display:block;font-size:14px;grid-column:1/-1}
+@media(max-width:800px){section{padding-block:56px}.hero{padding-block:32px 36px}.demo{grid-template-columns:minmax(0,1fr);padding:16px;gap:14px}.sheet{min-height:0;padding:20px 18px 8px}.jobs{grid-template-columns:repeat(2,minmax(0,1fr))}.keep,.end .in{grid-template-columns:minmax(0,1fr)}.steps li{grid-template-columns:48px minmax(0,1fr);gap:0 18px}.steps .get{grid-column:2;padding-top:12px}}
+@media(max-width:520px){nav div{gap:16px;font-size:16px}.jobs{grid-template-columns:minmax(0,1fr);gap:24px}.sheet li{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="in">
+<nav aria-label="Main"><b>Jumpstart</b><div><a href="#how">How it works</a><a href="#jobs">Jobs</a><a href="#get">Get it</a></div></nav>
+<div class="hero"><h1>Put AI to work in your organization in 30 days</h1>
+<p>Jumpstart links your inbox, calendar, Slack and files, then helps you use them to win funding and run your week. It’s free and open source, for small businesses and nonprofits.</p>
+<a class="btn" href="#how">See how it works</a></div>
+</header>
+<main>
+<div class="in"><div class="demo"><div class="qs" role="tablist" aria-label="Example questions" aria-orientation="vertical"></div>
+<div class="sheet" id="sheet" role="tabpanel"><p></p><ul></ul></div></div>
+<p class="note">Examples use Riverbend Food Pantry, a made-up nonprofit. We wrote the answers from its sample records.</p></div>
+
+<section id="how"><div class="in"><h2>How the accelerator works</h2><p>Five steps over about a month. Follow the free guide yourself, or join the pilot and we’ll do it with you.</p>
+<ol class="steps">
+<li><i>1</i><div><span>Before you start</span><h3>Pick one goal</h3><p>Choose a deadline that matters. Name an owner, and list what should stay private.</p></div><div class="get"><b>You finish with</b><p>An owner and one goal for the month</p></div></li>
+<li><i>2</i><div><span>Week 1</span><h3>Connect your records</h3><p>Choose the channels, mail labels and folders. Jumpstart reads them without changing anything, and you check what came in.</p></div><div class="get"><b>You finish with</b><p>A real question answered from your own records</p></div></li>
+<li><i>3</i><div><span>Week 2</span><h3>Run your week from it</h3><p>Start Monday with a brief of meetings, deadlines and unanswered email. Correct what it gets wrong.</p></div><div class="get"><b>You finish with</b><p>A weekly brief your team uses</p></div></li>
+<li><i>4</i><div><span>Week 3</span><h3>Go after one grant or contract</h3><p>Decide whether to apply, draft from your own evidence and check the budget. You review it, sign it and send it.</p></div><div class="get"><b>You finish with</b><p>A decision, and a draft that shows its sources</p></div></li>
+<li><i>5</i><div><span>Week 4</span><h3>Hand it to your team</h3><p>Teach a second person to run it, add another job such as social posts, and write down the routine.</p></div><div class="get"><b>You finish with</b><p>A weekly routine that runs without you</p></div></li>
+</ol></div></section>
+
+<section id="jobs" class="line"><div class="in"><h2>What it helps you do</h2><ul class="jobs">
+<li><h3>Win grants</h3><p>Find federal grants that fit and draft from your own results.</p></li>
+<li><h3>Answer RFPs</h3><p>See what each one requires and where you have gaps.</p></li>
+<li><h3>Deliver the work</h3><p>Turn an agreement into tasks, owners and due dates.</p></li>
+<li><h3>Plan your week</h3><p>Know who you’re meeting and what you owe them.</p></li>
+<li><h3>Plan your posts</h3><p>See what drew people in and get ideas from your own work.</p></li>
+<li><h3>Get payroll ready</h3><p>Catch missing or doubled hours before you run it.</p></li>
+</ul></div></section>
+
+<section class="line"><div class="in"><h2>You stay in control</h2><div class="keep">
+<div><h3>Your records stay with you</h3><p>They’re kept on your computer. Passages your assistant looks up go to the AI provider you choose.</p></div>
+<div><h3>Every answer can be checked</h3><p>It names the email or document each fact came from.</p></div>
+<div><h3>A person always decides</h3><p>Jumpstart can’t send, post, sign, submit or pay.</p></div>
+</div></div></section>
+
+<section class="end" id="get"><div class="in"><div><h2>Free to use, change and share</h2><p>Jumpstart is open source under the Apache 2.0 license. It runs on your own computer and is built for Claude and other assistants that support MCP, a standard way to connect AI to other tools. The code, the 30-day guide and a sample organization will all be on GitHub.</p></div>
+<div><h3>Tell us you’re using it</h3><p>Leave your email to hear about updates. We’re also looking for five teams with a grant or contract deadline coming up to join a pilot.</p></div>
+<small>Draft for review. The GitHub link, email sign-up and contact details still need to be added.</small></div></section>
+</main>
+<script>
+{const data=[
+{q:"Should we bid on the county RFP?",a:"Yes, if your insurer can quote a higher limit by January 22. Creole interpretation and data protection also need answers.",s:[
+["County RFP","Asks for $2,000,000 of liability cover","“At least $2,000,000 per occurrence.”"],
+["Insurance summary","You have $1,000,000","“$1,000,000 per occurrence.”"],
+["Helen Marsh, Dec 18","A quote is enough for now","“A binding quote from your insurer is enough at submission.”"]]},
+{q:"What do I owe people by Tuesday?",a:"Photos of the cold room and its final cost, for Theo at the Hollis Family Foundation.",s:[
+["Calendar, Jan 5","Cold storage grant check-in, 2:00 PM","Dana Whitfield and Theo Brandt, video call."],
+["Theo Brandt, Dec 16","Still waiting for a reply","“Could you send photos of the finished cold room and the final cost?”"],
+["Annual report 2025","What the grant paid for","“$75,000 toward cold storage.”"]]},
+{q:"Does our grant budget meet the rules?",a:"Not yet. Three things need fixing before you apply to the Hollis Family Foundation.",s:[
+["Grant call","The request is $592 over the limit","You ask for $60,592. Grants are up to $60,000."],
+["Budget","Indirect costs are too high","They’re 13.9% of direct costs. The limit is 10%."],
+["Budget","The match is short","You have $10,000. The call asks for 20% of the request, or $12,118."]]},
+{q:"How did our December posts do?",a:"Volunteer and farm posts drew the most responses. There were only five posts, so treat this as a hint.",s:[
+["Facebook, Dec 8","Volunteers needed for Saturday","217 responses from 1,720 views."],
+["Instagram, Dec 3","Root vegetable season","181 responses from 1,100 views."],
+["Facebook, Dec 17","One box of produce","177 responses from 1,890 views."]]}];
+const tabs=document.querySelector(".qs"),sheet=document.getElementById("sheet");
+tabs.innerHTML=data.map((d,i)=>`<button role="tab" id="q${i}" aria-controls="sheet">${d.q}</button>`).join("");
+const all=[...tabs.children];
+const show=n=>{all.forEach((b,i)=>{b.setAttribute("aria-selected",i===n);b.tabIndex=i===n?0:-1});sheet.setAttribute("aria-labelledby","q"+n);
+sheet.firstElementChild.textContent=data[n].a;
+sheet.lastElementChild.innerHTML=data[n].s.map(([w,h,x])=>`<li><span>${w}</span><div><b>${h}</b>${x}</div></li>`).join("")};
+all.forEach((b,i)=>{b.addEventListener("click",()=>show(i));b.addEventListener("keydown",e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();const n=(i+d+all.length)%all.length;show(n);all[n].focus()}})});
+show(0)}
+</script>
+</body></html>

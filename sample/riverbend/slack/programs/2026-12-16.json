@@ -1,0 +1,23 @@
+[
+ {
+  "type": "message",
+  "user": "U02LUIS",
+  "text": "<@U01DANA> the refrigerated truck passed inspection. It can do two market days a week from January.",
+  "ts": "1797429900.000000",
+  "thread_ts": "1797429900.000000"
+ },
+ {
+  "type": "message",
+  "user": "U01DANA",
+  "text": "Great, that matters for the county RFP.",
+  "ts": "1797430320.000000",
+  "thread_ts": "1797429900.000000"
+ },
+ {
+  "type": "message",
+  "user": "U03PRIYA",
+  "text": "<@U03PRIYA> has joined the channel",
+  "ts": "1797431400.000000",
+  "subtype": "channel_join"
+ }
+]

@@ -1,0 +1,8 @@
+{
+  "name": "jumpstart",
+  "description": "The Jumpstart toolkit for small businesses and nonprofits",
+  "owner": { "name": "Jumpstart" },
+  "plugins": [
+    { "name": "jumpstart-kit", "source": "./", "description": "A private business graph with skills for everyday operations" }
+  ]
+}

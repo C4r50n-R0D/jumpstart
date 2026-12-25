@@ -1,0 +1,305 @@
+"""The jobs built on the graph: weekly brief, RFP review, engagements, payroll check."""
+
+from __future__ import annotations
+
+import csv
+import re
+import uuid
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+from .ingest import read_document
+from .store import Store, words
+
+
+class Problem(Exception):
+    """Something the person can fix; the message says what."""
+
+
+def day(text: str, label: str) -> date:
+    try:
+        return date.fromisoformat(text)
+    except (ValueError, TypeError):
+        raise Problem(f"{label} must be a date like 2027-01-31, not {text!r}.") from None
+
+
+def one(store: Store, name: str, type: str | None = None) -> dict:
+    found = [n for n in store.find(name) if type is None or n["type"] == type]
+    if not found:
+        raise Problem(f"Nothing called {name!r} was found. Try search first.")
+    if len(found) > 1:
+        options = "; ".join(f"{n['name']} [{n['id']}]" for n in found[:6])
+        raise Problem(f"{name!r} could mean several things. Use one of these ids: {options}")
+    return found[0]
+
+
+# -- weekly brief ------------------------------------------------------------
+
+
+def waiting_on_us(store: Store, today: date, days: int = 21) -> list[dict]:
+    """Threads whose latest message came from outside, from a person, recently."""
+    own = (store.meta("profile", {}).get("domain") or "").lower()
+    last: dict[str, dict] = {}
+    for mail in store.of_type("message", end=today.isoformat()):
+        last[mail["thread"]] = mail  # oldest to newest, so the latest wins
+    since = (today - timedelta(days=days)).isoformat()
+    return [
+        {"subject": m["name"], "from": m["sender"], "date": m["date"], "id": m["id"]}
+        for m in last.values()
+        if m["date"][:10] >= since and not m["automated"] and "channel" not in m and own and not m["sender"].endswith("@" + own)
+    ]
+
+
+def brief(store: Store, start: date, days: int) -> dict:
+    end = start + timedelta(days=days - 1)
+    own = store.meta("own_org")
+    meetings = []
+    for event in store.of_type("event", start.isoformat(), end.isoformat()):
+        guests, context = [], {}
+        for _, person in store.neighbors(event["id"], ("attends",)):
+            orgs = [n for rel, n in store.neighbors(person["id"], ("works at",)) if n["id"] != own]
+            if not orgs and any(n["id"] == own for _, n in store.neighbors(person["id"], ("works at",))):
+                guests.append(person["name"])
+                continue
+            guests.append(person["name"] + (f" ({orgs[0]['name']})" if orgs else ""))
+            for rel, item in store.neighbors(person["id"], ("sent", "sent to", "mentions")):
+                if item["type"] in ("message", "document") and (item.get("date") or "")[:10] <= start.isoformat():
+                    context.setdefault(item["id"], item)
+            for org in orgs:
+                for rel, item in store.neighbors(org["id"], ("mentions",)):
+                    if item["type"] == "document":
+                        context.setdefault(item["id"], item)
+        recent = sorted(context.values(), key=lambda n: n.get("date") or "", reverse=True)
+        meetings.append({
+            "title": event["name"], "when": event["date"], "where": event.get("location", ""),
+            "guests": guests, "id": event["id"],
+            "background": [{"type": n["type"], "name": n["name"], "date": n.get("date"), "id": n["id"]}
+                           for n in recent[:6]],
+        })
+    due = [n for kind in ("task", "opportunity", "post") for n in store.of_type(kind, end=end.isoformat())
+           if n.get("status") not in ("done", "submitted", "won", "lost", "declined", "posted", "dropped")]
+    return {
+        "from": start.isoformat(), "to": end.isoformat(), "meetings": meetings,
+        "due": [{"type": n["type"], "name": n["name"], "due": n["date"], "status": n["status"], "id": n["id"],
+                 "overdue": n["date"] < start.isoformat()} for n in due],
+        "waiting_on_us": waiting_on_us(store, start),
+    }
+
+
+# -- RFPs --------------------------------------------------------------------
+
+OBLIGATION = re.compile(r"\b(must|shall|is required to|are required to|will be required|required to submit)\b", re.I)
+MONTHS = "January February March April May June July August September October November December".split()
+QUESTION = re.compile(
+    r"^(describe|explain|demonstrate|summarize|outline|identify|state|attach|submit|include|list|provide|tell us|"
+    r"answer)\b", re.I)
+EXPECTED = re.compile(r"\b(should|are expected to|is expected to|may not|cannot|no more than|not to exceed|up to)\b", re.I)
+DATE = re.compile(rf"\b({'|'.join(MONTHS)})\s+(\d{{1,2}}),?\s+(\d{{4}})\b|\b(\d{{4}})-(\d\d)-(\d\d)\b|\b(\d{{1,2}})/(\d{{1,2}})/(\d{{4}})\b", re.I)
+
+
+def sentences(text: str) -> list[tuple[str, str]]:
+    """(section heading, sentence) pairs."""
+    out, section = [], ""
+    for block in re.split(r"\n\s*\n|\n(?=\s*(?:[-*•]|\(?[a-z0-9]{1,3}[.)]|#)\s*)", text):
+        block = re.sub(r"\s+", " ", block).strip()
+        title = re.match(r"#+\s+(.+)", block)
+        if title:
+            section = title.group(1)
+            continue
+        block = re.sub(r"^(?:[-*•]|\(?[a-z0-9]{1,3}[.)])\s+", "", block)
+        out += [(section, s.strip()) for s in re.split(r"(?<=[.;?!])\s+(?=[A-Z])", block) if s.strip()]
+    return out
+
+
+def dates_in(text: str) -> list[dict]:
+    found = {}
+    for section, sentence in sentences(text):
+        for m in DATE.finditer(sentence):
+            try:
+                if m[1]:
+                    value = date(int(m[3]), MONTHS.index(m[1].title()) + 1, int(m[2]))
+                elif m[4]:
+                    value = date(int(m[4]), int(m[5]), int(m[6]))
+                else:
+                    value = date(int(m[9]), int(m[7]), int(m[8]))
+            except ValueError:
+                continue
+            found.setdefault((value, sentence), {"date": value.isoformat(), "text": sentence[:240]})
+    return sorted(found.values(), key=lambda d: d["date"])
+
+
+def review_rfp(store: Store, workspace: Path, document: str) -> dict:
+    node = one(store, document, "document")
+    file = (workspace / node["source"]).resolve()
+    if not file.is_relative_to(workspace.resolve()) or not file.exists():
+        raise Problem(f"{node['source']} is no longer in the workspace. Sync again.")
+    text = read_document(file)
+    seen, requirements = set(), []
+    for section, sentence in sentences(text):
+        kind = ("required" if OBLIGATION.search(sentence) else "question" if QUESTION.match(sentence) or sentence.endswith("?")
+                else "expected" if EXPECTED.search(sentence) else None)
+        if not kind or sentence.lower() in seen:
+            continue
+        seen.add(sentence.lower())
+        needed = words(sentence)
+        evidence = []
+        for hit in store.search(sentence, ("document",), 3, exclude_kind="rfp"):
+            stems = {w[:5] for w in words(hit["text"])}
+            overlap = sum(w[:5] in stems for w in needed) / max(len(needed), 1)
+            evidence.append({"document": hit["name"], "id": hit["id"], "overlap": round(overlap, 2),
+                             "passage": hit["text"][:500]})
+        evidence.sort(key=lambda e: -e["overlap"])
+        best = evidence[0]["overlap"] if evidence else 0
+        requirements.append({
+            "number": len(requirements) + 1, "kind": kind, "section": section, "requirement": sentence,
+            "evidence_match": "match" if best >= 0.45 else "weak match" if best >= 0.2 else "no match",
+            "evidence": [e for e in evidence if e["overlap"] >= 0.2][:2],
+        })
+    tally = {s: sum(r["evidence_match"] == s for r in requirements) for s in ("match", "weak match", "no match")}
+    return {
+        "rfp": node["name"], "id": node["id"], "dates": dates_in(text), "tally": tally,
+        "requirements": requirements,
+        "note": "Evidence is matched on shared words, not judged. Read each passage: it may cover the topic and "
+                "still fall short of the requirement (a limit too low, a certificate expired). Items are found "
+                "by their wording (must, should, describe, how will you), so read the full call too.",
+    }
+
+
+# -- opportunities and engagements -------------------------------------------
+
+OPPORTUNITY_STATUS = ("considering", "pursuing", "submitted", "won", "lost", "declined")
+
+
+def track_opportunity(store: Store, name: str, due: str, status: str, document: str | None, notes: str) -> dict:
+    if status not in OPPORTUNITY_STATUS:
+        raise Problem(f"Status must be one of: {', '.join(OPPORTUNITY_STATUS)}.")
+    if not name.strip():
+        raise Problem("The opportunity needs a name.")
+    due = day(due, "Due date").isoformat()
+    source = one(store, document, "document") if document else None
+    same = [n for n in store.of_type("opportunity") if n["name"].lower() == name.strip().lower()]
+    id = same[0]["id"] if same else f"opportunity:{uuid.uuid4().hex[:10]}"
+    store.put(id, "opportunity", name.strip(), due, origin="user", status=status, notes=notes)
+    if source:
+        store.link(id, "asked for in", source["id"], "user")
+    return store.get(id)
+
+
+def start_engagement(store: Store, name: str, client: str, start: str, end: str, tasks: list[dict]) -> dict:
+    first, last = day(start, "Start"), day(end, "End")
+    if last < first:
+        raise Problem("The engagement ends before it starts.")
+    if not name.strip():
+        raise Problem("The engagement needs a name.")
+    if any(n["name"].lower() == name.strip().lower() for n in store.of_type("engagement")):
+        raise Problem(f"An engagement called {name!r} already exists.")
+    client_node = one(store, client, "organization")
+    checked = [(t["name"].strip(), day(t["due"], f"Due date of {t['name']!r}"), t.get("owner", "")) for t in tasks]
+    for title, due, _ in checked:
+        if not first <= due <= last:
+            raise Problem(f"Task {title!r} is due {due}, outside the engagement ({first} to {last}).")
+    id = f"engagement:{uuid.uuid4().hex[:10]}"
+    store.put(id, "engagement", name.strip(), first.isoformat(), origin="user", end=last.isoformat(),
+              status="active", client=client_node["name"])
+    store.link(id, "for client", client_node["id"], "user")
+    for title, due, owner in checked:
+        task = store.put(f"task:{uuid.uuid4().hex[:10]}", "task", title, due.isoformat(), origin="user",
+                         status="open", owner=owner)
+        store.link(task, "part of", id, "user")
+    return engagement(store, id)
+
+
+def engagement(store: Store, id: str) -> dict:
+    tasks = [n for _, n in store.neighbors(id, ("part of",))]
+    done = sum(t["status"] == "done" for t in tasks)
+    return {**store.get(id), "progress": f"{done} of {len(tasks)} tasks done",
+            "tasks": sorted(tasks, key=lambda t: t["date"])}
+
+
+def set_task_status(store: Store, id: str, status: str) -> dict:
+    task = store.get(id)
+    if not task or task["type"] != "task":
+        raise Problem(f"No task has the id {id!r}. Task ids are listed by engagements and weekly_brief.")
+    if status not in ("open", "in progress", "blocked", "done"):
+        raise Problem("Status must be open, in progress, blocked or done.")
+    store.put(id, "task", task["name"], task["date"], origin="user", status=status, owner=task.get("owner", ""))
+    return store.get(id)
+
+
+# -- payroll -----------------------------------------------------------------
+
+
+def payroll_check(workspace: Path, start: str, end: str) -> dict:
+    """Compare timesheets with the staff list before someone runs payroll.
+
+    Reads payroll/staff.csv (name, type, expected_hours) and
+    payroll/timesheets.csv (name, date, hours) on demand. Nothing is stored in
+    the graph, pay rates are never read, and nothing is submitted anywhere.
+    """
+    first, last = day(start, "Period start"), day(end, "Period end")
+    if last < first:
+        raise Problem("The pay period ends before it starts.")
+
+    def rows(name):
+        file = workspace / "payroll" / name
+        if not file.exists():
+            raise Problem(f"payroll/{name} is missing from the workspace.")
+        with file.open(newline="", encoding="utf-8-sig") as handle:
+            return [{(k or "").strip().lower(): (v or "").strip() for k, v in r.items() if isinstance(v, str)}
+                    for r in csv.DictReader(handle)]
+
+    staff = {r["name"]: r for r in rows("staff.csv") if r.get("name")}
+    hours: dict[str, dict[date, float]] = {}
+    flags = []
+    for number, row in enumerate(rows("timesheets.csv"), 2):
+        try:
+            worked, amount = date.fromisoformat(row["date"]), float(row["hours"])
+        except (KeyError, ValueError):
+            flags.append(f"Line {number} of timesheets.csv has a date or hours that can't be read.")
+            continue
+        if not first <= worked <= last:
+            continue
+        name = row.get("name", "")
+        if not 0 <= amount <= 24:
+            flags.append(f"{name or 'Someone'} has {amount:g} hours on {worked}. It was left out of the total.")
+            continue
+        days = hours.setdefault(name, {})
+        if worked in days:
+            flags.append(f"{name} has more than one entry for {worked}. Check it isn't a duplicate.")
+        days[worked] = days.get(worked, 0) + amount
+        if days[worked] > 12:
+            flags.append(f"{name} has {days[worked]:g} hours on {worked}.")
+
+    people = []
+    for name in sorted(set(staff) | set(hours)):
+        days = hours.get(name, {})
+        total, kind = sum(days.values()), staff.get(name, {}).get("type", "").lower()
+        if name not in staff:
+            flags.append(f"{name or 'A row with no name'} has hours but isn't on the staff list.")
+        elif not days and kind == "hourly":
+            flags.append(f"{name} is hourly and has no timesheet for this period.")
+        weeks: dict[date, float] = {}
+        for worked, amount in days.items():
+            monday = worked - timedelta(days=worked.weekday())
+            weeks[monday] = weeks.get(monday, 0) + amount
+        for monday, amount in sorted(weeks.items()):
+            if kind == "hourly" and amount > 40:
+                flags.append(f"{name} worked {amount:g} hours in the week of {monday}, over 40. Check overtime.")
+        expected = staff.get(name, {}).get("expected_hours", "")
+        try:
+            usual = float(expected) if expected else None
+        except ValueError:
+            usual = None
+            flags.append(f"{name} has an expected_hours value that can't be read: {expected!r}.")
+        if usual and days and kind == "hourly" and abs(total - usual) > 0.25 * usual:
+            flags.append(f"{name} has {total:g} hours; {usual:g} is usual for a period.")
+        people.append({"name": name, "type": kind or "unknown", "hours": total})
+    return {"period": f"{first} to {last}", "people": people, "flags": flags,
+            "note": "This is a check, not a payroll run. Overtime weeks are counted Monday to Sunday and state rules "
+                    "differ. A person must review it and submit payroll in the payroll system."}
+
+
+def today_in(store: Store) -> date:
+    from zoneinfo import ZoneInfo
+
+    return datetime.now(ZoneInfo(store.meta("profile", {}).get("timezone", "America/New_York"))).date()

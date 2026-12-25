@@ -1,0 +1,50 @@
+# Connect Slack and Google Workspace
+
+Both connections are read-only. You choose what is copied. Copies go into your workspace as ordinary files, and sign-in tokens go in `~/.config/jumpstart`, readable only by your user account.
+
+Run these commands from the Jumpstart folder. Replace the workspace path with yours.
+
+## Connect Slack
+
+Each organization makes its own Slack app. Slack gives these internal apps normal reading limits, and nobody outside your organization is involved.
+
+1. At api.slack.com/apps, choose Create New App, then From scratch, and pick your workspace.
+2. Under OAuth & Permissions, add these bot token scopes: `channels:read`, `channels:history`, `users:read`, `users:read.email`. For private channels, also add `groups:read` and `groups:history`.
+3. Install the app to the workspace and copy the bot token. It starts with `xoxb-`.
+4. In each channel you want, type `/invite @your-app-name`.
+5. Run this and paste the token when asked. It isn't shown on screen.
+
+```
+uv run jumpstart --workspace ~/jumpstart-workspace connect slack --channel programs --channel funding
+```
+
+Direct messages are never read. Add `--private` for private channels and `--days 30` to copy less history.
+
+Without an app, unzip a Slack export and put its contents in the workspace's `slack` folder.
+
+## Connect Google Workspace
+
+You need a Google Workspace administrator, or permission to create a Google Cloud project.
+
+1. At console.cloud.google.com, create a project and turn on the APIs you'll use: Gmail, Google Calendar, Google Drive.
+2. Set up the OAuth consent screen with the user type **Internal**. Google doesn't ask internal apps to go through its public review.
+3. Create an OAuth client of type **Desktop app** and download its JSON file.
+4. Run this. A browser opens for you to sign in and approve.
+
+```
+uv run jumpstart --workspace ~/jumpstart-workspace connect google --client ~/Downloads/client_secret.json \
+  --mail-label Work --calendar primary --drive-folder FOLDER_ID --rfp-folder FOLDER_ID
+```
+
+A folder's id is the last part of its web address. Only the permissions your choices need are requested. Mail attachments aren't copied. Drive permission covers every file you can open, because Google has no read-only permission for one folder, but Jumpstart reads only the folders you name.
+
+With a personal Gmail account the user type can only be External. While that project is in testing, Google ends the sign-in after 7 days, so you'd need to connect again each week.
+
+## Refresh or stop
+
+```
+uv run jumpstart --workspace ~/jumpstart-workspace sync
+uv run jumpstart --workspace ~/jumpstart-workspace disconnect slack
+```
+
+If a refresh fails, the last copy is kept and `sync` says why. Disconnecting deletes the token and the copies. Also remove the app in Slack or in your Google account to end its access.

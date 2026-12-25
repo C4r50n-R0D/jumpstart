@@ -1,0 +1,367 @@
+"""Read a workspace folder of ordinary exports into the graph.
+
+  profile.json     who the organization is
+  contacts.csv     name, email, organization, role
+  inbox/           mail: .mbox exports or single .eml messages
+  slack/           an unzipped Slack export, or what the Slack connection copied
+  calendar/*.ics   calendar export
+  documents/       .md .txt .docx .pdf
+  rfps/            requests for proposals and grant calls, same formats
+  payroll/         see payroll.py (never copied into the graph)
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import mailbox
+import re
+import zipfile
+from datetime import date, datetime, timedelta
+from email import message_from_bytes
+from email.header import decode_header, make_header
+from email.utils import getaddresses, parsedate_to_datetime
+from html import unescape
+from pathlib import Path
+from xml.etree import ElementTree
+from zoneinfo import ZoneInfo
+
+import icalendar
+import recurring_ical_events
+
+from .store import Store
+
+FREEMAIL = {
+    "gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "yahoo.com",
+    "icloud.com", "me.com", "aol.com", "proton.me", "protonmail.com", "msn.com", "comcast.net",
+}
+TEXT_TYPES = {".md", ".txt", ".docx", ".pdf"}
+AUTOMATED = re.compile(r"no-?reply|do-?not-?reply|mailer-daemon|notifications?@", re.I)
+
+
+class ImportProblem(Exception):
+    """The workspace can't be imported; the message says how to fix it."""
+
+
+def slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def load_profile(workspace: Path) -> dict:
+    file = workspace / "profile.json"
+    if not file.exists():
+        raise ImportProblem(f"No profile.json in {workspace}. Run 'jumpstart init' or the onboard skill first.")
+    try:
+        profile = json.loads(file.read_text("utf-8"))
+        ZoneInfo(profile.get("timezone", "America/New_York"))
+    except (ValueError, KeyError) as error:
+        raise ImportProblem(f"profile.json can't be used: {error}") from error
+    if not profile.get("name"):
+        raise ImportProblem("profile.json needs a 'name' for the organization.")
+    return profile
+
+
+class Importer:
+    def __init__(self, store: Store, workspace: Path, today: date | None = None):
+        self.store = store
+        self.root = workspace.resolve()
+        self.profile = load_profile(self.root)
+        self.zone = ZoneInfo(self.profile.get("timezone", "America/New_York"))
+        self.today = today or datetime.now(self.zone).date()
+        self.own_domain = self.profile.get("domain", "").lower()
+        self.own_org = "org:" + slug(self.profile["name"])
+        self.orgs: dict[str, str] = {}  # email domain -> org node id
+        self.people: dict[str, str] = {}  # email -> best known name
+        self.named: dict[str, str] = {}  # lowercase name -> node id, for mentions
+        self.warnings: list[str] = []
+
+    def run(self) -> dict:
+        self.store.clear_imported()
+        self.store.set_meta("own_org", self.own_org)
+        self.store.set_meta("profile", self.profile)
+        self._org(self.profile["name"], self.own_domain)
+        self.store.add_text(self.own_org, f"{self.profile['name']}. {self.profile.get('mission', '')}")
+        texts: list[tuple[str, str]] = []
+        self._contacts()
+        for step in (self._mail, self._slack, self._calendar, self._documents):
+            texts += step()
+        self._mentions(texts)
+        self.store.set_meta("last_sync", datetime.now(self.zone).isoformat(timespec="seconds"))
+        return {"loaded": self.store.counts(), "warnings": self.warnings}
+
+    # -- shared pieces -----------------------------------------------------
+
+    def _files(self, folder: str, suffixes: set[str]) -> list[Path]:
+        base = self.root / folder
+        found = []
+        for file in sorted(base.rglob("*")) if base.is_dir() else []:
+            if not file.is_file() or file.name.startswith((".", "~$")):
+                continue
+            if not file.resolve().is_relative_to(self.root):
+                self.warnings.append(f"Skipped {file.name}: it links to a file outside the workspace.")
+            elif file.suffix.lower() not in suffixes:
+                self.warnings.append(f"Skipped {folder}/{file.name}: {file.suffix or 'no'} files aren't supported yet.")
+            else:
+                found.append(file)
+        return found
+
+    def _rel(self, file: Path) -> str:
+        return file.relative_to(self.root).as_posix()
+
+    def _org(self, name: str, domain: str = "") -> str:
+        id = "org:" + slug(name)
+        self.store.put(id, "organization", name, ours=id == self.own_org)
+        self.named[name.lower()] = id
+        if domain and domain not in FREEMAIL:
+            self.orgs[domain] = id
+        return id
+
+    def _person(self, email: str, name: str = "", **props) -> str:
+        email = email.lower().strip()
+        id, domain = f"person:{email}", email.rpartition("@")[2]
+        if email not in self.people:
+            known = name.strip() or email.partition("@")[0].replace(".", " ").title()
+            self.people[email] = known
+            self.store.put(id, "person", known, email=email, **props)
+            self.named.setdefault(known.lower(), id)
+            if domain and domain not in FREEMAIL:
+                org = self.orgs.get(domain) or self._org(domain.split(".")[0].replace("-", " ").title(), domain)
+                self.store.link(id, "works at", org)
+        return id
+
+    # -- sources -----------------------------------------------------------
+
+    def _contacts(self) -> None:
+        file = self.root / "contacts.csv"
+        if not file.exists():
+            return
+        with file.open(newline="", encoding="utf-8-sig") as handle:
+            rows = [{(k or "").strip().lower(): (v or "").strip() for k, v in r.items() if isinstance(v, str)}
+                    for r in csv.DictReader(handle)]
+        for row in rows:  # organizations first, so every domain is known by its real name
+            if row.get("organization"):
+                self._org(row["organization"], row.get("email", "").lower().rpartition("@")[2])
+        for row in rows:
+            if "@" not in row.get("email", ""):
+                if row.get("name"):
+                    self.warnings.append(f"Contact {row['name']} has no email address, so it was skipped.")
+                continue
+            id = self._person(row["email"], row.get("name", ""), role=row.get("role", ""))
+            if row.get("organization"):
+                self.store.link(id, "works at", "org:" + slug(row["organization"]))
+
+    def _mail(self) -> list[tuple[str, str]]:
+        texts, roots = [], {}
+        for file in self._files("inbox", {".mbox", ".eml"}):
+            single = file.suffix.lower() == ".eml"
+            for number, mail in enumerate([message_from_bytes(file.read_bytes())] if single
+                                          else mailbox.mbox(file, create=False)):
+                try:
+                    texts.append(self._message(mail, file, roots))
+                except Exception as error:  # one bad message must not lose the rest
+                    self.warnings.append(f"Skipped message {number + 1} in {file.name}: {error}")
+        return texts
+
+    def _message(self, mail, file: Path, roots: dict[str, str]) -> tuple[str, str]:
+        def header(name):
+            return str(make_header(decode_header(mail.get(name, "") or ""))).replace("\n", " ").strip()
+
+        subject, body = header("Subject") or "(no subject)", mail_text(mail)
+        senders = [(n, a) for n, a in getaddresses([header("From")]) if "@" in a]
+        if not senders:
+            raise ValueError("no sender")
+        sent = parsedate_to_datetime(mail["Date"])
+        if sent.tzinfo is None:
+            sent = sent.replace(tzinfo=self.zone)
+        message_id = (mail.get("Message-ID") or "").strip()
+        key = message_id or f"{mail['Date']}{senders}{subject}"
+        id = "message:" + hashlib.sha256(key.encode()).hexdigest()[:16]
+
+        # A reply names its ancestors; the first known one gives the thread.
+        ancestors = re.findall(r"<[^>]+>", f"{mail.get('References', '')} {mail.get('In-Reply-To', '')}")
+        thread = next((roots[a] for a in ancestors if a in roots), ancestors[0] if ancestors else key)
+        for part in [*ancestors, message_id]:
+            if part:
+                roots.setdefault(part, thread)
+
+        name, address = senders[0]
+        self.store.put(
+            id, "message", subject, sent.astimezone(self.zone).isoformat(timespec="minutes"), self._rel(file),
+            sender=address.lower(), thread=hashlib.sha256(thread.encode()).hexdigest()[:12],
+            automated=bool(AUTOMATED.search(address) or mail.get("List-Unsubscribe") or mail.get("List-Id")),
+        )
+        self.store.link(self._person(address, name), "sent", id)
+        for name, address in getaddresses([header("To"), header("Cc")]):
+            if "@" in address:
+                self.store.link(id, "sent to", self._person(address, name))
+        for part in split_text(body):
+            self.store.add_text(id, f"{subject}\n{part}")
+        return id, f"{subject}\n{body}"
+
+    def _slack(self) -> list[tuple[str, str]]:
+        base, texts = self.root / "slack", []
+        if not (base / "users.json").exists():
+            return texts
+        users = {}
+        for user in json.loads((base / "users.json").read_text("utf-8")):
+            profile = user.get("profile", {})
+            name = profile.get("real_name") or user.get("real_name") or user.get("name") or user["id"]
+            users[user["id"]] = (name, (profile.get("email") or "").lower())
+        for file in sorted(base.glob("*/*.json")):
+            channel = file.parent.name
+            channel_id = self.store.put(f"channel:{slug(channel)}", "channel", f"#{channel}", source=f"slack/{channel}")
+            try:
+                posts = json.loads(file.read_text("utf-8"))
+            except ValueError as error:
+                self.warnings.append(f"Skipped {self._rel(file)}: {error}")
+                continue
+            for post in posts:
+                if post.get("subtype") not in (None, "thread_broadcast", "file_share", "me_message"):
+                    continue  # joins, renames and bots
+                if not post.get("user") or not (post.get("text") or "").strip():
+                    continue
+                text = re.sub(r"<@(\w+)>", lambda m: "@" + users.get(m[1], (m[1], ""))[0], post["text"])
+                text = unescape(re.sub(r"<([^|>]+)\|([^>]+)>", r"\2", text))
+                name, email = users.get(post["user"], (post["user"], ""))
+                sent = datetime.fromtimestamp(float(post["ts"]), self.zone).isoformat(timespec="minutes")
+                first = " ".join(text.split())
+                id = self.store.put(
+                    f"message:slack-{slug(channel)}-{post['ts']}", "message",
+                    f"#{channel}: {first[:70]}{'...' if len(first) > 70 else ''}", sent, self._rel(file),
+                    sender=email or name, channel=channel, automated=False,
+                    thread=f"slack-{slug(channel)}-{post.get('thread_ts') or post['ts']}")
+                person = self._person(email, name) if email else self.store.put(
+                    f"person:slack-{post['user'].lower()}", "person", name)
+                self.store.link(person, "sent", id)
+                self.store.link(id, "posted in", channel_id)
+                for part in split_text(text):
+                    self.store.add_text(id, f"#{channel} {name}\n{part}")
+                texts.append((id, text))
+        return texts
+
+    def _calendar(self) -> list[tuple[str, str]]:
+        texts = []
+        window = self.today - timedelta(days=180), self.today + timedelta(days=365)
+        for file in self._files("calendar", {".ics"}):
+            try:
+                calendar = icalendar.Calendar.from_ical(file.read_bytes())
+                events = recurring_ical_events.of(calendar).between(*window)
+            except Exception as error:
+                self.warnings.append(f"Skipped {file.name}: {error}")
+                continue
+            for event in events:
+                if str(event.get("STATUS", "")).upper() == "CANCELLED":
+                    continue
+                start = event["DTSTART"].dt
+                if isinstance(start, datetime):
+                    start = (start if start.tzinfo else start.replace(tzinfo=self.zone)).astimezone(self.zone)
+                    when = start.isoformat(timespec="minutes")
+                else:
+                    when = start.isoformat()
+                title, notes = str(event.get("SUMMARY", "(untitled)")), str(event.get("DESCRIPTION", ""))
+                uid = hashlib.sha256(f"{event.get('UID')}{when}".encode()).hexdigest()[:16]
+                id = self.store.put(f"event:{uid}", "event", title, when, self._rel(file),
+                                    location=str(event.get("LOCATION", "")), notes=notes[:1000])
+                guests = event.get("ATTENDEE", [])
+                for guest in guests if isinstance(guests, list) else [guests]:
+                    address = re.sub(r"^mailto:", "", str(guest), flags=re.I)
+                    if "@" in address:
+                        self.store.link(self._person(address, str(guest.params.get("CN", ""))), "attends", id)
+                self.store.add_text(id, f"{title}\n{notes}\n{event.get('LOCATION', '')}")
+                texts.append((id, f"{title}\n{notes}"))
+        return texts
+
+    def _documents(self) -> list[tuple[str, str]]:
+        texts = []
+        for folder, kind in (("documents", "document"), ("rfps", "rfp")):
+            for file in self._files(folder, TEXT_TYPES):
+                try:
+                    text = read_document(file)
+                except Exception as error:
+                    self.warnings.append(f"Skipped {file.name}: {error}")
+                    continue
+                if not text.strip():
+                    self.warnings.append(f"{file.name} has no readable text. If it is a scan, run text recognition first.")
+                    continue
+                heading = re.search(r"^#\s+(.+)", text, re.M)
+                name = heading.group(1).strip() if heading else file.stem.replace("-", " ").replace("_", " ")
+                changed = datetime.fromtimestamp(file.stat().st_mtime, self.zone).date().isoformat()
+                id = self.store.put(f"doc:{self._rel(file)}", "document", name, None, self._rel(file),
+                                    kind=kind, modified=changed)
+                for part in split_text(text):
+                    self.store.add_text(id, f"{name}\n{part}")
+                texts.append((id, text))
+        return texts
+
+    def _mentions(self, texts: list[tuple[str, str]]) -> None:
+        # Single short words make false links, so only distinctive names count.
+        names = {n: id for n, id in self.named.items() if id != self.own_org and (" " in n or len(n) >= 6)}
+        if not names:
+            return
+        pattern = re.compile(r"\b(" + "|".join(map(re.escape, sorted(names, key=len, reverse=True))) + r")\b", re.I)
+        for id, text in texts:
+            for name in {m.lower() for m in pattern.findall(re.sub(r"\s+", " ", text))}:
+                self.store.link(id, "mentions", names[name])
+
+
+# -- file reading ----------------------------------------------------------
+
+
+def mail_text(mail) -> str:
+    plain, html = [], []
+    for part in mail.walk():
+        if part.get_content_disposition() == "attachment" or part.is_multipart():
+            continue
+        if part.get_content_type() in ("text/plain", "text/html"):
+            raw = part.get_payload(decode=True) or b""
+            try:
+                text = raw.decode(part.get_content_charset() or "utf-8", "replace")
+            except LookupError:
+                text = raw.decode("utf-8", "replace")
+            (plain if part.get_content_type() == "text/plain" else html).append(text)
+    if plain:
+        # Drop quoted history: each earlier message is imported on its own.
+        return "\n".join(line for line in "\n".join(plain).splitlines() if not line.startswith(">")).strip()
+    text = re.sub(r"(?is)<(script|style).*?</\1>", " ", "\n".join(html))
+    text = re.sub(r"(?i)<(br|/p|/div|/tr|/li)[^>]*>", "\n", text)
+    return unescape(re.sub(r"<[^>]+>", " ", text)).strip()
+
+
+def read_document(file: Path) -> str:
+    kind = file.suffix.lower()
+    if kind == ".pdf":
+        from pypdf import PdfReader
+
+        return "\n\n".join(page.extract_text() or "" for page in PdfReader(file).pages)
+    if kind == ".docx":
+        w = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        with zipfile.ZipFile(file) as archive:
+            tree = ElementTree.fromstring(archive.read("word/document.xml"))
+        return "\n\n".join("".join(t.text or "" for t in p.iter(f"{w}t")) for p in tree.iter(f"{w}p"))
+    return file.read_text("utf-8-sig", errors="replace")
+
+
+def split_text(text: str, size: int = 900) -> list[str]:
+    """Passages of up to about `size` characters, each under its own heading."""
+    parts, heading, current = [], "", ""
+    for block in re.split(r"\n\s*\n", text):
+        block = block.strip()
+        if not block:
+            continue
+        title = re.match(r"#+\s+(.+)", block)
+        if title or len(current) + len(block) > size:
+            if current:
+                parts.append(f"{heading}\n{current}".strip())
+            current = ""
+        if title:
+            heading, block = title.group(1), block[title.end():].strip()
+        while len(block) > size:
+            cut = block.rfind(" ", 0, size)
+            cut = cut if cut > 0 else size
+            parts.append(f"{heading}\n{block[:cut]}".strip())
+            block = block[cut:].strip()
+        current = f"{current}\n\n{block}".strip()
+    if current:
+        parts.append(f"{heading}\n{current}".strip())
+    return parts

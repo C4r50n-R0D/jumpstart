@@ -1,0 +1,26 @@
+[
+ {
+  "id": "U01DANA",
+  "name": "dana",
+  "profile": {
+   "real_name": "Dana Whitfield",
+   "email": "dana@riverbendpantry.example"
+  }
+ },
+ {
+  "id": "U02LUIS",
+  "name": "luis",
+  "profile": {
+   "real_name": "Luis Ortega",
+   "email": "luis@riverbendpantry.example"
+  }
+ },
+ {
+  "id": "U03PRIYA",
+  "name": "priya",
+  "profile": {
+   "real_name": "Priya Nair",
+   "email": "priya@riverbendpantry.example"
+  }
+ }
+]

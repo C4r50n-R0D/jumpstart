@@ -1,0 +1,40 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Jumpstart//Sample//EN
+BEGIN:VEVENT
+UID:team
+DTSTAMP:20261220T120000Z
+DTSTART;TZID=America/New_York:20261102T090000
+DTEND;TZID=America/New_York:20261102T093000
+SUMMARY:Monday team check-in
+LOCATION:Warehouse
+DESCRIPTION:
+RRULE:FREQ=WEEKLY;BYDAY=MO
+ATTENDEE;CN="Dana Whitfield":mailto:dana@riverbendpantry.example
+ATTENDEE;CN="Luis Ortega":mailto:luis@riverbendpantry.example
+ATTENDEE;CN="Priya Nair":mailto:priya@riverbendpantry.example
+END:VEVENT
+BEGIN:VEVENT
+UID:hollis
+DTSTAMP:20261220T120000Z
+DTSTART;TZID=America/New_York:20270105T140000
+DTEND;TZID=America/New_York:20270105T150000
+SUMMARY:Cold storage grant check-in
+LOCATION:Video call
+DESCRIPTION:
+ATTENDEE;CN="Dana Whitfield":mailto:dana@riverbendpantry.example
+ATTENDEE;CN="Theo Brandt":mailto:theo@hollisfoundation.example
+END:VEVENT
+BEGIN:VEVENT
+UID:helen
+DTSTAMP:20261220T120000Z
+DTSTART;TZID=America/New_York:20270106T100000
+DTEND;TZID=America/New_York:20270106T110000
+SUMMARY:RFP information session
+LOCATION:County Building\, Room 210
+DESCRIPTION:Bring questions on Community Nutrition Services
+ATTENDEE;CN="Dana Whitfield":mailto:dana@riverbendpantry.example
+ATTENDEE;CN="Luis Ortega":mailto:luis@riverbendpantry.example
+ATTENDEE;CN="Helen Marsh":mailto:helen.marsh@marlowcounty.example
+END:VEVENT
+END:VCALENDAR
