@@ -52,7 +52,7 @@ Answering usually doesn't commit anyone to bid, and not answering usually doesn'
 
 Give a recommendation in one paragraph, then a table: requirement, status (met, partly met, not met, unknown), evidence with its file, and the fix with who could do it.
 
-Compare amounts, dates and limits exactly. $1,000,000 of insurance doesn't meet a $2,000,000 requirement. A document that mentions a topic doesn't prove a requirement is met. Check that certificates cover the contract period.
+Compare amounts, dates and limits exactly. Insurance of 1 million dollars doesn't meet a requirement of 2 million. A document that mentions a topic doesn't prove a requirement is met. Check that certificates cover the contract period.
 
 Cover:
 

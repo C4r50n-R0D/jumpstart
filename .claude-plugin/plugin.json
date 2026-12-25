@@ -1,7 +1,7 @@
 {
   "name": "myjumpstart",
   "displayName": "MyJumpStart",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Skills that help a small business or nonprofit answer RFPs and RFIs, write grants, prepare the week, plan posts, start new work and check payroll hours, using the files people attach.",
   "author": {
     "name": "The MyJumpStart contributors"
@@ -10,7 +10,7 @@
   "keywords": ["small-business", "nonprofit", "rfp", "grants"],
   "homepage": "https://c4r50n-r0d.github.io/jumpstart/",
   "repository": "https://github.com/C4r50n-R0D/jumpstart",
-  "icon": "./icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/C4r50n-R0D/jumpstart/blob/directory/README.md",
   "supportUrl": "https://github.com/C4r50n-R0D/jumpstart/issues",
   "privacyPolicyUrl": "https://github.com/C4r50n-R0D/jumpstart/blob/directory/PRIVACY.md"

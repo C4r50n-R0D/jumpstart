@@ -36,7 +36,7 @@ Put the source in brackets after every factual claim, and remove the brackets in
 
 ## Budget
 
-1. Use a table with category, item, basis, requested and match. The basis shows the sum, such as "20 hours x 48 weeks x $24". Get rates from the person.
+1. Use a table with category, item, basis, requested and match. The basis shows the sum, such as "20 hours x 48 weeks x 24 dollars". Get rates from the person.
 2. Check it against the limits the announcement states. Recalculate every line and total, with code if it's available, and show the working:
    - each line's basis equals its amount
    - the request is within the award limits
