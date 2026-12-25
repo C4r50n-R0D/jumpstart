@@ -4,84 +4,99 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MyJumpStart</title>
-<meta name="claude:search" content="Draft landing page for MyJumpStart, a free, open source AI toolkit and 30-day accelerator for small businesses and nonprofits. A visitor picks an example question and sees the answer with its sources, then reads the five steps of the accelerator, the jobs it helps with and how records stay private. White page with blue ink, a pink example panel and yellow step numbers.">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Draft landing page for MyJumpStart, a free, open source AI toolkit and 30-day accelerator for small businesses and nonprofits. A visitor picks an example question and sees the answer with its sources, then reads the five steps of the accelerator, the jobs it helps with and how records stay private. White Swiss-style page in black Helvetica with one orange accent and a 30-day ruler that marks when each step happens.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#14173a);--ink:light-dark(#1c2a86,#e6e9ff);--pink:light-dark(#fbd3dc,#45213a);--sheet:light-dark(#fff,#1d2150);--canary:#ffe678;--deep:light-dark(#1c2a86,#0d1030);--rule:light-dark(#d3d7ee,#363c74);--focus:light-dark(#c4122f,#ff8a9b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--ink:#000;--paper:#fff;--grey:#f7f7f8;--quiet:#595959;--rule:#c9c9cc;--orange:#ff4f00}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
-.in{max-width:1080px;margin:auto;padding-inline:20px}
-h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}ul,ol{padding:0;list-style:none}
-h1{font-size:clamp(36px,5.6vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
-h2{font-size:clamp(28px,3.6vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
-h3{font-size:20px;line-height:1.3;font-weight:700}
-h2+p{margin-top:12px;max-width:58ch}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+.in{max-width:1320px;margin:auto;padding-inline:32px}
+h1,h2,h3,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}
+h1,h2,h3{font-weight:700;letter-spacing:-.03em}
+h2{font-size:clamp(34px,4.6vw,64px);line-height:1;letter-spacing:-.045em;text-wrap:balance}
+h3{font-size:22px;line-height:1.15}
 a{color:inherit;text-underline-offset:4px}
-:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-section{padding-block:80px}
-nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:14px}
-nav b{font-size:21px;font-weight:800;letter-spacing:-.02em}
-nav div{display:flex;gap:24px}
-nav a{display:inline-flex;min-height:44px;align-items:center;text-decoration:none}nav a:hover{text-decoration:underline}
-.hero{padding-block:56px 48px}
-.hero h1{max-width:18ch}
-.hero p{margin-top:18px;max-width:56ch;font-size:19px}
-.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;margin-top:26px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--ink)}
+nav b{font-size:20px;letter-spacing:-.03em}
+nav div{display:flex;gap:28px}
+nav a{display:inline-flex;min-height:56px;align-items:center;text-decoration:none}nav a:hover{text-decoration:underline}
+h1{padding-top:28px;font-size:clamp(30px,4.2vw,58px);line-height:1.02;letter-spacing:-.045em}
+h1 span{display:block;max-width:12em;text-wrap:balance}
+h1 strong{display:block;margin:.02em 0 0 -.055em;font-size:clamp(88px,25.4vw,350px);line-height:.86;padding-bottom:.11em;letter-spacing:-.075em;white-space:nowrap}
+.days{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));border-left:1px solid var(--rule)}
+.days i{border-right:1px solid var(--rule);font:400 13px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;padding:7px 0 0 6px;height:34px}
+.ruler{margin-top:26px;border-top:1px solid var(--ink)}
+.lead{padding-block:28px 88px;align-items:end}
+.lead p{grid-column:1/8;font-size:clamp(20px,2vw,26px);line-height:1.28;letter-spacing:-.015em}
+.lead a{grid-column:9/13}
+.btn{display:flex;align-items:center;min-height:60px;padding:0 20px;background:var(--orange);color:var(--ink);font-weight:700;font-size:18px;text-decoration:none}
 .btn:hover{text-decoration:underline}
-.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:28px;padding:28px;border-radius:12px;background:var(--pink)}
-.qs{display:grid;align-content:start;gap:4px}
-.qs button{font:inherit;font-size:16px;line-height:1.35;font-weight:500;text-align:left;min-height:50px;padding:10px 14px;border:0;border-radius:6px;background:none;color:inherit;cursor:pointer}
-.qs button:hover{background:color-mix(in srgb,var(--sheet) 50%,transparent)}
-.qs button[aria-selected=true]{background:var(--sheet);font-weight:700}
-.sheet{background:var(--sheet);border-radius:8px;padding:24px 26px 12px;min-height:350px}
-.sheet>p{font-size:21px;line-height:1.35;font-weight:700;margin-bottom:16px}
-.sheet li{display:grid;grid-template-columns:165px minmax(0,1fr);gap:2px 20px;padding:12px 0;border-top:1px solid var(--rule);font-size:16px}
+.demo{border-top:4px solid var(--ink)}
+.qs{grid-column:1/5}
+.qs button{display:block;width:100%;min-height:64px;padding:12px 14px;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none;color:inherit;font:inherit;font-size:18px;line-height:1.25;text-align:left;cursor:pointer}
+.qs button:hover{background:var(--grey)}
+.qs button[aria-selected=true]{background:var(--orange);font-weight:700}
+.sheet{grid-column:5/13;min-height:430px;padding-top:18px}
+.sheet>p{font-size:clamp(24px,2.7vw,36px);line-height:1.12;font-weight:700;letter-spacing:-.035em;margin-bottom:32px;text-wrap:pretty}
+.sheet li{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:24px;padding:12px 0;border-top:1px solid var(--rule)}
+.sheet li span{grid-column:span 2}.sheet li div{grid-column:span 6}
 .sheet li b{display:block}
-.note{font-size:14px;margin-top:12px}
-.steps{margin-top:40px}
-.steps li{display:grid;grid-template-columns:48px minmax(0,1.55fr) minmax(0,1fr);gap:0 28px;padding-bottom:40px;position:relative}
-.steps li:last-child{padding-bottom:0}
-.steps li:not(:last-child)::before{content:"";position:absolute;left:23px;top:48px;bottom:0;border-left:2px solid var(--rule)}
-.steps i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--canary);color:#1c2a86;font:800 20px/1 "Schibsted Grotesk",system-ui,sans-serif}
-.steps span{font-size:15px;display:block}
-.steps h3{font-size:22px;margin-bottom:6px}
-.steps .get{padding-top:2px}.steps .get b{font-size:15px;display:block;font-weight:500}.steps .get p{font-weight:700}
-.jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 40px;margin-top:36px}
+.note{font-size:14px;color:var(--quiet);padding-top:14px}
+section{padding-top:120px}
+.head h2{grid-column:1/8}.head p{grid-column:9/13;align-self:end}
+.steps{margin-top:48px;border-bottom:1px solid var(--ink)}
+.steps li{border-top:1px solid var(--ink)}
+.steps .grid{padding-block:14px 26px}
+.steps .when{grid-column:1/3;font-variant-numeric:tabular-nums}
+.steps h3{grid-column:3/6;font-size:26px}
+.steps .do{grid-column:6/10}
+.steps .get{grid-column:10/13}.steps .get b{display:block;font-weight:400;color:var(--quiet)}.steps .get p{font-weight:700}
+.steps .on{background:var(--orange);border-color:var(--orange)}
+.steps .days i{height:44px}
+.jobs{grid-column:5/13;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+.jobs li,.keep li{border-top:1px solid var(--rule);padding:14px 0 30px}
 .jobs h3,.keep h3{margin-bottom:6px}
-.line{border-top:1px solid var(--rule)}
-.keep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:32px}
-.end{background:var(--deep);color:#fff}
-.end .in{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 64px}
-.end p{margin-top:12px;max-width:52ch}
-.end small{display:block;font-size:14px;grid-column:1/-1}
-@media(max-width:800px){section{padding-block:56px}.hero{padding-block:32px 36px}.demo{grid-template-columns:minmax(0,1fr);padding:16px;gap:14px}.sheet{min-height:0;padding:20px 18px 8px}.jobs{grid-template-columns:repeat(2,minmax(0,1fr))}.keep,.end .in{grid-template-columns:minmax(0,1fr)}.steps li{grid-template-columns:48px minmax(0,1fr);gap:0 18px}.steps .get{grid-column:2;padding-top:12px}}
-@media(max-width:520px){nav div{gap:16px;font-size:16px}.jobs{grid-template-columns:minmax(0,1fr);gap:24px}.sheet li{grid-template-columns:minmax(0,1fr)}}
+.side h2{grid-column:1/5}
+.keep{grid-column:5/13}
+.keep li{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+.end{margin-top:120px;padding-block:32px 40px;background:var(--orange)}
+.end h2{grid-column:1/13;font-size:clamp(44px,9.4vw,132px);line-height:.88;letter-spacing:-.065em;margin-bottom:72px}
+.end .a{grid-column:1/7;font-size:19px}.end .b{grid-column:9/13}
+.end h3{margin-bottom:6px}
+.end small{grid-column:1/13;border-top:1px solid var(--ink);margin-top:56px;padding-top:12px;font-size:14px}
+@media(max-width:900px){.in{padding-inline:20px}section{padding-top:80px}.end{margin-top:80px}.grid{column-gap:16px}
+.lead{padding-bottom:64px;row-gap:24px}.lead p,.lead a,.qs,.sheet,.head h2,.head p,.side h2,.jobs,.keep,.end .a,.end .b{grid-column:1/13}
+.head p{margin-top:16px}.jobs,.keep{margin-top:32px}.end .b{margin-top:32px}.end h2{margin-bottom:40px}.sheet{min-height:0;padding-top:24px}
+.steps .when{grid-column:1/13;margin-bottom:8px}.steps h3{grid-column:1/13;margin-bottom:8px}.steps .do{grid-column:1/13}.steps .get{grid-column:1/13;margin-top:14px}
+.days i{font-size:0;padding:0;height:18px}.steps .days i{height:22px}.ruler i:nth-child(1),.ruler i:nth-child(10),.ruler i:nth-child(20),.ruler i:nth-child(30){font-size:12px;padding-top:24px;height:18px;overflow:visible}.ruler{margin-bottom:22px}.ruler i:nth-child(30){direction:rtl}}
+@media(max-width:560px){nav{gap:12px}nav b{font-size:18px}nav div{gap:12px;font-size:15px;white-space:nowrap}.jobs,.keep li{grid-template-columns:minmax(0,1fr)}.sheet li{display:block}.sheet li span{color:var(--quiet)}}
 </style>
 </head>
 <body>
 <header class="in">
 <nav aria-label="Main"><b>MyJumpStart</b><div><a href="#how">How it works</a><a href="#jobs">Jobs</a><a href="#get">Get it</a></div></nav>
-<div class="hero"><h1>Put AI to work in your organization in 30 days</h1>
-<p>MyJumpStart links your inbox, calendar, Slack and files, then helps you use them to win funding and run your week. It’s free and open source, for small businesses and nonprofits.</p>
+<h1><span>Put AI to work in your organization in </span><strong>30 days</strong></h1>
+<div class="days ruler" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i><i>18</i><i>19</i><i>20</i><i>21</i><i>22</i><i>23</i><i>24</i><i>25</i><i>26</i><i>27</i><i>28</i><i>29</i><i>30</i></div>
+<div class="grid lead"><p>MyJumpStart links your inbox, calendar, Slack and files, then helps you use them to win funding and run your week. It’s free and open source, for small businesses and nonprofits.</p>
 <a class="btn" href="#how">See how it works</a></div>
 </header>
 <main>
-<div class="in"><div class="demo"><div class="qs" role="tablist" aria-label="Example questions" aria-orientation="vertical"></div>
+<div class="in"><div class="demo grid"><div class="qs" role="tablist" aria-label="Example questions" aria-orientation="vertical"></div>
 <div class="sheet" id="sheet" role="tabpanel"><p></p><ul></ul></div></div>
 <p class="note">Examples use Riverbend Food Pantry, a made-up nonprofit. We wrote the answers from its sample records.</p></div>
 
-<section id="how"><div class="in"><h2>How the accelerator works</h2><p>Five steps over about a month. Follow the free guide yourself, or join the pilot and we’ll do it with you.</p>
+<section id="how"><div class="in"><div class="grid head"><h2>How the accelerator works</h2><p>Five steps over about a month. Follow the free guide yourself, or join the pilot and we’ll do it with you.</p></div>
 <ol class="steps">
-<li><i>1</i><div><span>Before you start</span><h3>Pick one goal</h3><p>Choose a deadline that matters. Name an owner, and list what should stay private.</p></div><div class="get"><b>You finish with</b><p>An owner and one goal for the month</p></div></li>
-<li><i>2</i><div><span>Week 1</span><h3>Connect your records</h3><p>Choose the channels, mail labels and folders. MyJumpStart reads them without changing anything, and you check what came in.</p></div><div class="get"><b>You finish with</b><p>A real question answered from your own records</p></div></li>
-<li><i>3</i><div><span>Week 2</span><h3>Run your week from it</h3><p>Start Monday with a brief of meetings, deadlines and unanswered email. Correct what it gets wrong.</p></div><div class="get"><b>You finish with</b><p>A weekly brief your team uses</p></div></li>
-<li><i>4</i><div><span>Week 3</span><h3>Go after one grant or contract</h3><p>Decide whether to apply, draft from your own evidence and check the budget. You review it, sign it and send it.</p></div><div class="get"><b>You finish with</b><p>A decision, and a draft that shows its sources</p></div></li>
-<li><i>5</i><div><span>Week 4</span><h3>Hand it to your team</h3><p>Teach a second person to run it, add another job such as social posts, and write down the routine.</p></div><div class="get"><b>You finish with</b><p>A weekly routine that runs without you</p></div></li>
+<li><div class="days" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="grid"><p class="when">Before day 1</p><h3>Pick one goal</h3><p class="do">Choose a deadline that matters. Name an owner, and list what should stay private.</p><div class="get"><b>You finish with</b><p>An owner and one goal for the month</p></div></div></li>
+<li><div class="days" aria-hidden="true"><i class="on">1</i><i class="on">2</i><i class="on">3</i><i class="on">4</i><i class="on">5</i><i class="on">6</i><i class="on">7</i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="grid"><p class="when">Days 1 to 7</p><h3>Connect your records</h3><p class="do">Choose the channels, mail labels and folders. MyJumpStart reads them without changing anything, and you check what came in.</p><div class="get"><b>You finish with</b><p>A real question answered from your own records</p></div></div></li>
+<li><div class="days" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on">8</i><i class="on">9</i><i class="on">10</i><i class="on">11</i><i class="on">12</i><i class="on">13</i><i class="on">14</i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="grid"><p class="when">Days 8 to 14</p><h3>Run your week from it</h3><p class="do">Start Monday with a brief of meetings, deadlines and unanswered email. Correct what it gets wrong.</p><div class="get"><b>You finish with</b><p>A weekly brief your team uses</p></div></div></li>
+<li><div class="days" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on">15</i><i class="on">16</i><i class="on">17</i><i class="on">18</i><i class="on">19</i><i class="on">20</i><i class="on">21</i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="grid"><p class="when">Days 15 to 21</p><h3>Go after one grant or contract</h3><p class="do">Decide whether to apply, draft from your own evidence and check the budget. You review it, sign it and send it.</p><div class="get"><b>You finish with</b><p>A decision, and a draft that shows its sources</p></div></div></li>
+<li><div class="days" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on">22</i><i class="on">23</i><i class="on">24</i><i class="on">25</i><i class="on">26</i><i class="on">27</i><i class="on">28</i><i class="on">29</i><i class="on">30</i></div><div class="grid"><p class="when">Days 22 to 30</p><h3>Hand it to your team</h3><p class="do">Teach a second person to run it, add another job such as social posts, and write down the routine.</p><div class="get"><b>You finish with</b><p>A weekly routine that runs without you</p></div></div></li>
 </ol></div></section>
 
-<section id="jobs" class="line"><div class="in"><h2>What it helps you do</h2><ul class="jobs">
+<section id="jobs"><div class="in grid side"><h2>What it helps you do</h2><ul class="jobs">
 <li><h3>Win grants</h3><p>Find federal grants that fit and draft from your own results.</p></li>
 <li><h3>Answer RFPs</h3><p>See what each one requires and where you have gaps.</p></li>
 <li><h3>Deliver the work</h3><p>Turn an agreement into tasks, owners and due dates.</p></li>
@@ -90,14 +105,13 @@ nav a{display:inline-flex;min-height:44px;align-items:center;text-decoration:non
 <li><h3>Get payroll ready</h3><p>Catch missing or doubled hours before you run it.</p></li>
 </ul></div></section>
 
-<section class="line"><div class="in"><h2>You stay in control</h2><div class="keep">
-<div><h3>Your records stay with you</h3><p>They’re kept on your computer. Passages your assistant looks up go to the AI provider you choose.</p></div>
-<div><h3>Every answer can be checked</h3><p>It names the email or document each fact came from.</p></div>
-<div><h3>A person always decides</h3><p>MyJumpStart can’t send, post, sign, submit or pay.</p></div>
-</div></div></section>
+<section><div class="in grid side"><h2>You stay in control</h2><ul class="keep">
+<li><h3>Your records stay with you</h3><p>They’re kept on your computer. Passages your assistant looks up go to the AI provider you choose.</p></li>
+<li><h3>Every answer can be checked</h3><p>It names the email or document each fact came from.</p></li>
+<li><h3>A person always decides</h3><p>MyJumpStart can’t send, post, sign, submit or pay.</p></li>
+</ul></div></section>
 
-<section class="end" id="get"><div class="in"><div><h2>Free to use, change and share</h2><p>MyJumpStart is open source under the Apache 2.0 license. It runs on your own computer and is built for Claude and other assistants that support MCP, a standard way to connect AI to other tools. The code, the 30-day guide and a sample organization will all be on GitHub.</p></div>
-<div><h3>Tell us you’re using it</h3><p>Leave your email to hear about updates. We’re also looking for five teams with a grant or contract deadline coming up to join a pilot.</p></div>
+<section class="end" id="get"><div class="in grid"><h2>Free to use, change and share</h2><div class="a"><p>MyJumpStart is open source under the Apache 2.0 license. It runs on your own computer and is built for Claude and other assistants that support MCP, a standard way to connect AI to other tools. The code, the 30-day guide and a sample organization will all be on GitHub.</p></div><div class="b"><h3>Tell us you’re using it</h3><p>Leave your email to hear about updates. We’re also looking for five teams with a grant or contract deadline coming up to join a pilot.</p></div>
 <small>Draft for review. The GitHub link, email sign-up and contact details still need to be added.</small></div></section>
 </main>
 <script>

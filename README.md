@@ -1,3 +1,5 @@
+![MyJumpStart. Put AI to work in your organization in 30 days.](docs/images/banner.png)
+
 # MyJumpStart
 
 MyJumpStart gives a small business or nonprofit a private map of its own work: who people are, what was promised, what's due, and which document proves it. An AI assistant uses that map through an MCP server and a set of skills. It's free and open source.
