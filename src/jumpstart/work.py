@@ -23,7 +23,9 @@ def day(text: str, label: str) -> date:
 
 
 def one(store: Store, name: str, type: str | None = None) -> dict:
-    found = [n for n in store.find(name) if type is None or n["type"] == type]
+    found = store.find(name, type)
+    if not found and type == "document":  # a path or file name works too
+        found = [n for n in store.of_type(type) if n.get("source", "").lower().endswith(name.strip().lower())]
     if not found:
         raise Problem(f"Nothing called {name!r} was found. Try search first.")
     if len(found) > 1:
@@ -157,7 +159,8 @@ def dates_in(text: str) -> list[dict]:
 
 
 def review_rfp(store: Store, workspace: Path, document: str) -> dict:
-    node = one(store, document, "document")
+    calls = [n for n in store.find(document, "document") if n.get("kind") == "rfp"]
+    node = calls[0] if len(calls) == 1 else one(store, document, "document")
     file = (workspace / node["source"]).resolve()
     if not file.is_relative_to(workspace.resolve()) or not file.exists():
         raise Problem(f"{node['source']} is no longer in the workspace. Sync again.")

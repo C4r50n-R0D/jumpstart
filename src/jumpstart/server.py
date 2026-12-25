@@ -260,7 +260,8 @@ def build(home: Path) -> MCPServer:
 
     @tool(OUTSIDE)
     def find_grants(keywords: str, applicant: Applicant, limit: int = 10, include_forecasted: bool = False) -> dict[str, Any]:
-        """Search open US federal grants on Grants.gov that this kind of applicant can apply for. Only the
+        """Search open US federal grants on Grants.gov that this kind of applicant can apply for. Two or three
+        plain words work best. Grants with every word come first, marked 'all'; ones marked 'any' share one word. Only the
         keywords and applicant type leave this computer, so keep names and private details out of them."""
         return grants.find(keywords, applicant, max(1, min(limit, 25)), include_forecasted)
 

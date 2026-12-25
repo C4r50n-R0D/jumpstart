@@ -114,20 +114,21 @@ class Store:
     def counts(self) -> dict[str, int]:
         return dict(self.db.execute("SELECT type, count(*) FROM nodes GROUP BY type ORDER BY type").fetchall())
 
-    def find(self, name: str) -> list[dict]:
+    def find(self, name: str, type: str | None = None) -> list[dict]:
         """Nodes a person could mean by this name: exact id, email or name first, then partial."""
         wanted = name.strip().lower()
         if not wanted:
             return []
         rows = self.db.execute(
-            "SELECT * FROM nodes WHERE lower(id) = ? OR lower(name) = ? OR lower(id) = 'person:' || ?",
-            (wanted, wanted, wanted),
+            "SELECT * FROM nodes WHERE (lower(id) = ? OR lower(name) = ? OR lower(id) = 'person:' || ?) "
+            "AND type = coalesce(?, type)",
+            (wanted, wanted, wanted, type),
         ).fetchall()
         if not rows:
             rows = self.db.execute(
-                "SELECT * FROM nodes WHERE instr(lower(name), ?) > 0 "
+                "SELECT * FROM nodes WHERE instr(lower(name), ?) > 0 AND type = coalesce(?, type) "
                 "ORDER BY type NOT IN ('person','organization'), length(name) LIMIT 10",
-                (wanted,),
+                (wanted, type),
             ).fetchall()
         return [self._node(r) for r in rows]
 

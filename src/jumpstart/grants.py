@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from html import unescape
 from pathlib import Path
 
@@ -38,23 +38,56 @@ def iso(text: str | None) -> str | None:
         return text or None
 
 
-def find(keywords: str, applicant: str, limit: int, forecasted: bool, post=None) -> dict:
-    if not keywords.strip():
+SMALL = {"a", "an", "and", "at", "for", "from", "in", "of", "on", "or", "the", "to", "with"}
+
+
+def find(keywords: str, applicant: str, limit: int, forecasted: bool, post=None, today: date | None = None) -> dict:
+    """Grants that contain every word first. Grants.gov itself returns anything with any one of the words."""
+    asked = keywords.strip()
+    if not asked:
         raise Problem("Give a few words about the program, such as: food access rural")
     codes = [APPLICANTS[applicant]]
     if applicant != "unrestricted":
         codes.append(APPLICANTS["unrestricted"])
-    data = ask("search2", {"keyword": keywords.strip(), "eligibilities": "|".join(codes), "rows": limit,
-                           "oppStatuses": "forecasted|posted" if forecasted else "posted"}, post)
-    return {
-        "matches": data.get("hitCount", 0),
-        "grants": [{"id": h["id"], "number": h.get("number"), "title": unescape(h.get("title", "")),
-                    "agency": h.get("agency") or h.get("agencyName"), "status": h.get("oppStatus"),
-                    "opens": iso(h.get("openDate")), "closes": iso(h.get("closeDate")),
-                    "link": f"https://www.grants.gov/search-results-detail/{h['id']}"}
-                   for h in data.get("oppHits", [])[:limit]],
-        "note": "Federal grants only. State, county and foundation funding is listed elsewhere. " + NOTICE,
-    }
+    old = ((today or date.today()) - timedelta(days=365)).isoformat()
+    skipped: set[str] = set()
+
+    def look(query: str, words: str) -> tuple[int, list[dict]]:
+        data = ask("search2", {"keyword": query, "eligibilities": "|".join(codes), "rows": 50,
+                               "oppStatuses": "forecasted|posted" if forecasted else "posted"}, post)
+        found = []
+        for h in data.get("oppHits") or []:
+            opens = iso(h.get("openDate"))
+            if h.get("oppStatus") == "forecasted" and opens and opens < old:  # announced long ago, never opened
+                skipped.add(h["id"])
+                continue
+            found.append({"id": h["id"], "number": h.get("number"), "title": unescape(h.get("title", "")),
+                          "agency": h.get("agency") or h.get("agencyName"), "status": h.get("oppStatus"),
+                          "opens": opens, "closes": iso(h.get("closeDate")), "words_matched": words,
+                          "link": f"https://www.grants.gov/search-results-detail/{h['id']}"})
+        return data.get("hitCount", 0), found
+
+    terms = [w for w in re.findall(r"[\w'-]+", asked) if w.lower() not in SMALL]
+    own_rules = '"' in asked or re.search(r"\b(AND|OR|NOT)\b", asked)
+    if own_rules or len(terms) < 2:
+        matches, grants = look(asked, "as asked")
+        loose = None
+    else:
+        matches, grants = look(" AND ".join(f'"{w}"' for w in terms), "all")
+        loose = None
+        if len(grants) < min(limit, 3):
+            loose, more = look(" ".join(terms), "any")
+            have = {g["id"] for g in grants}
+            grants += [g for g in more if g["id"] not in have]
+    out = {"matches": matches, "grants": grants[:limit]}
+    if loose is not None:
+        out["matches_with_any_word"] = loose
+    if skipped:
+        out["old_forecasts_left_out"] = len(skipped)
+    return out | {"note": "Grants marked 'any' share only one of the words, so most won't fit. If little fits, try "
+                          "other single words for the program. Federal grants only. State, county and foundation "
+                          "funding is listed elsewhere, and some federal money only reaches local groups through the "
+                          "state. " + NOTICE}
 
 
 def detail(id: str, post=None) -> dict:
@@ -79,6 +112,7 @@ def check_budget(workspace: Path, file: str, ceiling: float | None, indirect_lim
                  match_required: float | None) -> dict:
     """Add up a budget CSV (category, item, basis, requested, match) and compare it with the funder's limits."""
     base = (workspace / "budgets").resolve()
+    file = re.sub(r"^\.?/?budgets/", "", file.strip())
     path = (base / file).resolve()
     if not path.is_file():  # people say "the Hollis budget", not the file's full name
         near = [p for p in base.glob("*.csv") if slug(file.removesuffix(".csv")) in slug(p.stem)] if slug(file) else []
