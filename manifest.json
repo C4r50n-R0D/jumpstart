@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "myjumpstart",
   "display_name": "MyJumpStart",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "A private map of your organization's work, for grants, RFPs, weekly briefs and more",
   "long_description": "MyJumpStart links your mail, calendar, contacts and documents on your own computer, so Claude can prepare your week, answer RFPs, write grants and plan posts from your real records.\n\nAfter you install it, start a new chat and say: **Help me get started with MyJumpStart.**\n\nEvery setting is optional. The first start needs an internet connection and can take a minute or two.",
   "author": {

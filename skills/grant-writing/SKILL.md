@@ -12,7 +12,7 @@ Funders check claims. Use only numbers, results and partners that a source shows
 ## Find
 
 1. Agree on the program, the amount and when the money is needed. Use `about` on past funders and `search` for earlier applications.
-2. Call `find_grants` with two or three plain program words and the right applicant type. Results marked `any` share only one word, so expect most not to fit. It covers federal grants only. Look for state, county and foundation funding by web search if you can, and with the person's own funder contacts.
+2. Call `find_grants` with two or three plain program words and the right applicant type. Matching words don't make a fit, so read each summary. After two or three searches, say plainly if nothing fits. It covers federal grants only. Look for state, county and foundation funding by web search if you can, and with the person's own funder contacts.
 3. For each likely fit, call `grant_details` and read the announcement. Show a short list: funder, amount, deadline, fit, main obstacle.
 4. Use `how_connected` to find who already knows the funder.
 

@@ -208,7 +208,7 @@ def test_find_grants_sends_only_search_terms_and_reads_hits():
              "closeDate": "", "oppStatus": "posted"}]}})
 
     result = grants.find(" food access ", "small business", 5, False, post)
-    assert sent["body"] == {"keyword": "food access", "eligibilities": "23|99", "rows": 50, "oppStatuses": "posted"}
+    assert sent["body"] == {"keyword": "food access", "eligibilities": "23|99", "rows": 200, "oppStatuses": "posted"}
     assert result["grants"][0]["title"] == "Food & Farms" and result["grants"][0]["closes"] is None
     assert result["grants"][0]["opens"] == "2026-12-11" and result["matches"] == 5
 
@@ -271,20 +271,21 @@ async def test_planned_posts_reach_the_brief_until_posted(call):  # noqa: F811
     assert (await call("weekly_brief", start="2027-01-04"))["due"] == []
 
 
-def test_find_grants_puts_full_matches_first_and_drops_stale_forecasts():
+def test_find_grants_puts_title_matches_first_and_drops_stale_forecasts():
     asked = []
+    titles = {"both": "Hunger relief", "one": "Food safety", "off": "Tobacco research"}
 
     def hit(id, status="posted", opens="12/11/2026"):
-        return {"id": id, "title": id, "oppStatus": status, "openDate": opens}
+        return {"id": id, "title": titles.get(id, id), "oppStatus": status, "openDate": opens}
 
     def post(url, json, timeout):
         asked.append(json["keyword"])
-        hits = [hit("both")] if "AND" in json["keyword"] else [hit("old", "forecasted", "03/01/2023"), hit("both"), hit("one")]
+        hits = [hit("both")] if "AND" in json["keyword"] else [hit("old", "forecasted", "03/01/2023"), hit("both"), hit("one"), hit("off")]
         return Reply({"errorcode": 0, "data": {"hitCount": len(hits), "oppHits": hits}})
 
     found = grants.find("food for the pantry", "small business", 5, True, post, date(2026, 12, 25))
     assert asked == ['"food" AND "pantry"', "food pantry"]
-    assert [(g["id"], g["words_matched"]) for g in found["grants"]] == [("both", "all"), ("one", "any")]
+    assert [(g["id"], g["words_matched"]) for g in found["grants"]] == [("one", "any"), ("both", "all")]
     assert (found["matches"], found["old_forecasts_left_out"]) == (1, 1)
     asked.clear()
     grants.find('"food bank" OR pantry', "small business", 5, True, post)
@@ -295,3 +296,4 @@ async def test_an_email_with_the_same_subject_does_not_hide_the_rfp(call):  # no
     for name in ("Community Nutrition Services RFP", "rfps/marlow-community-nutrition-rfp.md", "hollis"):
         assert (await call("review_rfp", document=name))["requirements"]
     assert (await call("check_budget", file="budgets/hollis-food-access.csv"))["requested"] == 60592
+    assert (await call("check_budget", file="hollis-grant-budget.csv"))["file"] == "hollis-food-access.csv"

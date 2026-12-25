@@ -53,7 +53,7 @@ def find(keywords: str, applicant: str, limit: int, forecasted: bool, post=None,
     skipped: set[str] = set()
 
     def look(query: str, words: str) -> tuple[int, list[dict]]:
-        data = ask("search2", {"keyword": query, "eligibilities": "|".join(codes), "rows": 50,
+        data = ask("search2", {"keyword": query, "eligibilities": "|".join(codes), "rows": 200,
                                "oppStatuses": "forecasted|posted" if forecasted else "posted"}, post)
         found = []
         for h in data.get("oppHits") or []:
@@ -67,6 +67,10 @@ def find(keywords: str, applicant: str, limit: int, forecasted: bool, post=None,
                           "link": f"https://www.grants.gov/search-results-detail/{h['id']}"})
         return data.get("hitCount", 0), found
 
+    def in_title(grant: dict) -> int:
+        title = [w.lower() for w in re.findall(r"[\w'-]+", grant["title"])]
+        return sum(any(w.startswith(term.lower()[:5]) for w in title) for term in terms)
+
     terms = [w for w in re.findall(r"[\w'-]+", asked) if w.lower() not in SMALL]
     own_rules = '"' in asked or re.search(r"\b(AND|OR|NOT)\b", asked)
     if own_rules or len(terms) < 2:
@@ -78,14 +82,17 @@ def find(keywords: str, applicant: str, limit: int, forecasted: bool, post=None,
         if len(grants) < min(limit, 3):
             loose, more = look(" ".join(terms), "any")
             have = {g["id"] for g in grants}
-            grants += [g for g in more if g["id"] not in have]
+            grants += [g for g in more if g["id"] not in have and in_title(g)]
+        grants.sort(key=lambda g: (-in_title(g), g["words_matched"] != "all"))  # a word in the title says the most
     out = {"matches": matches, "grants": grants[:limit]}
     if loose is not None:
         out["matches_with_any_word"] = loose
+    if not grants:
+        out["result"] = "No close matches."
     if skipped:
         out["old_forecasts_left_out"] = len(skipped)
-    return out | {"note": "Grants marked 'any' share only one of the words, so most won't fit. If little fits, try "
-                          "other single words for the program. Federal grants only. State, county and foundation "
+    return out | {"note": "Grants marked 'any' contain only some of the words, with at least one in the title. Matching "
+                          "words don't make a grant a fit. If little fits, try other words once or twice, then say so. Federal grants only. State, county and foundation "
                           "funding is listed elsewhere, and some federal money only reaches local groups through the "
                           "state. " + NOTICE}
 
@@ -115,7 +122,8 @@ def check_budget(workspace: Path, file: str, ceiling: float | None, indirect_lim
     file = re.sub(r"^\.?/?budgets/", "", file.strip())
     path = (base / file).resolve()
     if not path.is_file():  # people say "the Hollis budget", not the file's full name
-        near = [p for p in base.glob("*.csv") if slug(file.removesuffix(".csv")) in slug(p.stem)] if slug(file) else []
+        asked = set(slug(file.removesuffix(".csv")).split("-")) - {"", "budget", "grant", "the", "for"}
+        near = [p for p in base.glob("*.csv") if asked & set(slug(p.stem).split("-"))]
         path = near[0].resolve() if len(near) == 1 else path
     if not path.is_relative_to(base) or not path.is_file():
         there = sorted(p.name for p in base.glob("*.csv")) if base.is_dir() else []
