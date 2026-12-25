@@ -313,7 +313,8 @@ class Index:
         local = [h for h in hits if h["level"] != "federal"]
         for hit in sorted((local[:max(1, limit // 2)] + [h for h in hits if h["level"] == "federal"])[:limit], key=order):
             shown.append({k: hit[k] for k in ("id", "kind", "title", "buyer", "level", "place", "due", "posted", "set_aside",
-                                              "words_matched", "link") if hit[k]} | {"starts": hit["text"][:240]})
+                                              "words_matched", "number", "link") if hit[k]} | {"starts": hit["text"][:240]})
+            shown[-1].setdefault("due", "No closing date listed. Check that it's still open.")
         return {"results": shown, "lists": covered, "not_searched": elsewhere(state),
                 "note": "Only the lists marked searched were searched. Matching words don't make a fit, so read a notice with "
                         "notice_details, then the full documents at its link, before calling it a fit. Deadlines can change."}

@@ -109,7 +109,7 @@ def test_says_which_lists_failed_and_still_answers(index):
     by = {r["title"]: r for r in found["results"]}
     assert "*CANCELLED* Meals" not in by
     assert by["Meals for shelters"]["due"] == "2027-01-07T22:00"  # the list gives UTC
-    assert "due" not in by["Meals pool"] and "link" not in by["Meals pool"]
+    assert "still open" in by["Meals pool"]["due"] and "link" not in by["Meals pool"]
     assert by["Meals ideas"]["kind"] == "RFI" and by["Meals ideas"]["link"].endswith("/RequestDetail/20")
     assert by["Meals ideas"]["starts"] == "Tell us & help."
 
