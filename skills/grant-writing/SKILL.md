@@ -35,7 +35,7 @@ Follow the funder's own questions, order and limits. If there are none, use:
 
 ## Budget
 
-1. Build `budgets/<name>.csv` with category, item, basis, requested, match. The basis shows the sum, such as "20 hours x 48 weeks x $24". Get rates from the person.
+1. Build `budgets/<name>.csv` with category, item, basis, requested, match. The basis shows the sum, such as "20 hours x 48 weeks x 24 dollars". Get rates from the person.
 2. Call `check_budget` with the limits the call states. Check how the call defines indirect costs and match, because funders differ. If the match is short, `search` for records that could support it, such as volunteer hours.
 3. Make the budget and the narrative agree on staff, numbers and dates.
 
