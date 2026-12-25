@@ -83,3 +83,13 @@ def test_more_ways_to_write_a_date():
 async def test_unknown_time_zone_is_explained(shop):
     assert "isn't known" in await shop.error("set_up", name="Elm Shop", timezone="Central")
     assert json.loads((shop.home / "profile.json").read_text())["timezone"] == "America/Chicago"
+
+
+async def test_a_full_inbox_keeps_the_brief_short(shop):
+    mail = "".join(f"From x\nFrom: P <p{i}@city.example>\nTo: a@elm.example\nSubject: Note {i}\n"
+                   f"Date: Mon, 4 Jan 2027 {i // 60:02}:{i % 60:02}:00 -0600\nMessage-ID: <{i}@x>\n\nHello\n\n" for i in range(90))
+    (shop.home / "inbox" / "a.mbox").write_text(mail)
+    await shop("sync")
+    brief = await shop("weekly_brief", start="2027-01-05")
+    assert (len(brief["waiting_on_us"]), brief["waiting_total"]) == (25, 90)
+    assert brief["waiting_on_us"][0]["subject"] == "Note 89"

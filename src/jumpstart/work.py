@@ -96,12 +96,13 @@ def brief(store: Store, workspace: Path, start: date, days: int) -> dict:
         })
     due = [n for kind in ("task", "opportunity", "post") for n in store.of_type(kind, end=end.isoformat())
            if n.get("status") not in ("done", "submitted", "won", "lost", "declined", "posted", "dropped")]
+    waiting = sorted(waiting_on_us(store, start), key=lambda m: m["date"], reverse=True)
     return {
         "from": start.isoformat(), "to": end.isoformat(), "meetings": meetings,
         "due": [{"type": n["type"], "name": n["name"], "due": n["date"], "status": n["status"], "id": n["id"],
                  "overdue": n["date"] < start.isoformat()} for n in due],
         "dates_in_rfps": rfp_dates(store, workspace, start, end),
-        "waiting_on_us": waiting_on_us(store, start),
+        "waiting_on_us": waiting[:25], "waiting_total": len(waiting),
     }
 
 
