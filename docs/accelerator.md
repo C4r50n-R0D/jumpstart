@@ -13,7 +13,7 @@ Five steps over about a month. Follow them yourself, or use them to help another
 
 ## 2. Connect your records (week 1)
 
-- [ ] Run `init`, then use the `onboard` skill
+- [ ] In Claude, say "Help me get started with MyJumpStart"
 - [ ] Add five to ten key documents, your contacts and one calendar
 - [ ] Connect one Slack channel or mail label with the [connection guide](connect.md), or use exports
 - [ ] Ask "What do we know about [a client or funder]?" and check each source

@@ -1,26 +1,21 @@
 ---
 name: onboard
-description: Set up MyJumpStart for an organization, add its mail, calendar and document exports, and check the first import. Use on first use, when status shows something missing, or when someone asks how to get started.
+description: Set up MyJumpStart for an organization, try the sample, add files, and check the first import. Use on first use, when status shows something missing, or when someone asks how to get started.
 ---
 
-# Onboard an organization
+# Get someone started
 
-Goal: within one sitting, the person asks a real question about their organization and gets a sourced answer.
+Goal: within one sitting, the person asks a real question about their organization and gets a sourced answer. Assume they have never used a terminal. Do every step in the chat, one question at a time, and don't mention tool names.
 
-1. Call `status`. It lists what is missing and where the workspace folder is.
-2. If `profile.json` is missing, ask for the organization's name, email domain, time zone and one-sentence mission. Show the file and create it in the workspace folder. If you can't write files there, give them the contents to save.
-   ```json
-   {"name": "", "domain": "example.org", "timezone": "America/New_York", "mission": ""}
-   ```
-3. Help them add sources, most useful first. One is enough to continue.
-   - `documents/`: past proposals, annual report, insurance certificate, policies, capability statement (.docx, .pdf, .md, .txt)
-   - `calendar/`: the .ics export from their calendar's settings
-   - `contacts.csv`: columns name, email, organization, role
-   - Slack, Gmail, Google Calendar or Drive: use the `connect-sources` skill for live, read-only copies
-   - `inbox/`: an .mbox export. Suggest exporting one work label or the last six months, not a whole personal mailbox.
-   - `rfps/`: any request for proposals or grant call they are considering
-   - `social/`: post results exported from their social media accounts (.csv)
-4. Before importing mail, say plainly: the graph is stored on this computer, and passages the assistant looks up are sent to the AI provider they use. They should leave out health, legal and personnel mail.
-5. Call `sync`. Read back what loaded and every warning, with the fix for each.
-6. Prove it works. Pick a client or funder from the import, call `about` on it, and say what you found with sources. Ask what looks wrong, and correct names in `contacts.csv`.
-7. Suggest one next step that fits them: the weekly brief, a grant or RFP they have open, next month's social media posts, or a new engagement.
+1. Call `status`. If setup is needed, offer two choices: try it with a made-up food pantry first (about a minute), or start with their own organization.
+2. **Sample:** call `use_sample` with on. Offer the three questions it returns, answer the one they pick, and say it comes from the sample. When they're ready for their own, call `use_sample` with off.
+3. **Their organization:** ask for its name, website or email domain, city (work out the time zone) and a one-sentence mission. Read it back, then call `set_up`.
+4. Say plainly, before any files go in: records stay on this computer, and passages the assistant looks up go to the AI provider they use. Leave out health, legal, personnel and client case files.
+5. Call `open_folder`. A folder opens on their screen. Ask them to drag in three to five files they already have, such as a past proposal, an annual report, a policy or an RFP they're considering, and to say when they're done. One file is enough. If no folder appears, give them its path.
+6. Call `sync`. Say where each file went, what loaded, and the fix for each warning.
+7. Prove it works. Pick a client or funder from the import, call `about` on it, and say what you found with sources. Ask what looks wrong.
+8. Offer one next step that fits them: the weekly brief, a grant or RFP they have open, next month's posts, or a new engagement. Then offer one more source:
+   - Calendar: an .ics export from their calendar's settings, dragged into the same folder
+   - Contacts: a .csv with columns name, email, organization, role
+   - Mail: an .mbox export of one work label or the last six months, not a whole personal mailbox. A Google Takeout .zip works as it is.
+   - Slack, Gmail, Google Calendar or Drive kept up to date: the `connect-sources` guide. It takes an administrator about 20 minutes, so don't start with it.

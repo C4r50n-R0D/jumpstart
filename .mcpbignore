@@ -1,0 +1,11 @@
+.git
+.github
+.claude-plugin
+.venv
+.pytest_cache
+.jumpstart
+__pycache__
+dist
+tests
+website
+docs/images

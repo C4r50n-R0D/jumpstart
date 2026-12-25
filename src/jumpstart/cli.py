@@ -8,12 +8,9 @@ import json
 import sys
 from pathlib import Path
 
-from . import connect, work
-from .ingest import ImportProblem, Importer, load_profile
-from .server import build, database, workspace_from
-from .store import Store
-
-FOLDERS = ("inbox", "slack", "calendar", "documents", "rfps", "budgets", "social", "payroll")
+from . import connect, start, work
+from .ingest import ImportProblem, load_profile
+from .server import build, sync_workspace, workspace_from
 
 
 def main() -> int:
@@ -52,11 +49,8 @@ def main() -> int:
             profile = workspace / "profile.json"
             if profile.exists():
                 raise ImportProblem(f"{profile} already exists. Edit it instead.")
-            for folder in FOLDERS:
-                (workspace / folder).mkdir(parents=True, exist_ok=True)
-            profile.write_text(json.dumps({"name": args.name, "domain": args.domain, "timezone": args.timezone,
-                                           "mission": args.mission}, indent=2) + "\n", "utf-8")
-            print(f"Created {workspace}. Add your exports, then run: jumpstart sync")
+            start.create(workspace, args.name, args.domain, args.timezone, args.mission)
+            print(f"Created {workspace}. Put your exports in '{start.DROP}', then run: jumpstart sync")
         elif args.command == "connect":
             load_profile(workspace)
             if args.source == "slack":
@@ -65,34 +59,23 @@ def main() -> int:
                     raise connect.ConnectionProblem("That isn't a bot token. See 'Connect Slack' in docs/connect.md.")
                 connect.save_secret(workspace, "slack", {"token": token})
                 try:
-                    who = connect.Slack(workspace).call("auth.test")
+                    team = connect.connect_slack(workspace, args.channel, args.days, args.private)
                 except connect.ConnectionProblem:
                     connect.secret_file(workspace, "slack").unlink()
                     raise
-                chosen = {"channels": [c.lstrip("#") for c in args.channel], "days": args.days, "private": args.private}
-                print(f"Connected to {who.get('team')}.")
+                print(f"Connected to {team}.")
             else:
                 chosen = {"mail_labels": args.mail_label, "calendars": args.calendar, "drive_folders": args.drive_folder,
                           "rfp_folders": args.rfp_folder, "days": args.days}
-                if not connect.google_scopes(chosen):
-                    raise connect.ConnectionProblem("Choose at least one mail label, calendar or Drive folder.")
-                if not args.client.is_file():
-                    raise connect.ConnectionProblem(f"No client file at {args.client}. See docs/connect.md.")
-                connect.google_sign_in(workspace, args.client, chosen)
+                connect.connect_google(workspace, args.client, chosen)
                 print("Connected to Google.")
-            connect.save_settings(workspace, args.source, chosen)
             print("Now run: jumpstart sync")
         elif args.command == "disconnect":
             connect.disconnect(workspace, args.source)
             print(f"Forgot the {args.source.title()} sign-in and deleted its copies. Run sync to clear them from the "
                   "graph, and remove the app in your account settings to end its access.")
         elif args.command == "sync":
-            load_profile(workspace)
-            pulled, warnings = connect.pull_all(workspace)
-            with Store(database(workspace)) as store:
-                result = Importer(store, workspace).run()
-            result["warnings"] = warnings + result["warnings"]
-            print(json.dumps({"pulled": pulled, **result}, indent=2))
+            print(json.dumps(sync_workspace(workspace), indent=2))
         else:
             server = build(workspace)
             if args.http:

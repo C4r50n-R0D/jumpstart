@@ -1,0 +1,203 @@
+"""Setting up without a terminal: the workspace, the sample, dropped files and the skill guides."""
+
+from __future__ import annotations
+
+import csv
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import zipfile
+from pathlib import Path, PurePosixPath
+
+from .ingest import TEXT_TYPES, ImportProblem, load_profile
+
+ROOT = Path(__file__).resolve().parents[2]
+FOLDERS = ("inbox", "slack", "calendar", "documents", "rfps", "budgets", "social", "payroll")
+DROP = "Add files here"
+CALL = re.compile(r"\brfps?\b|request for (proposal|application|quote)|\bnofo\b|notice of funding|grant (call|guidelines)|"
+                  r"call for (proposals|applications)", re.I)
+MAX_UNZIPPED = 2_000_000_000
+
+
+# -- the workspace -----------------------------------------------------------
+
+
+def create(workspace: Path, name: str, domain: str = "", timezone: str = "America/New_York", mission: str = "") -> dict:
+    """Make the folders and profile, or update the profile of a workspace that has one."""
+    file = workspace / "profile.json"
+    before = file.read_text("utf-8") if file.exists() else None
+    for folder in (*FOLDERS, DROP):
+        (workspace / folder).mkdir(parents=True, exist_ok=True)
+    profile = {"name": name.strip(), "domain": domain.strip().lower().lstrip("@"), "timezone": timezone.strip(),
+               "mission": mission.strip()}
+    file.write_text(json.dumps(profile, indent=2) + "\n", "utf-8")
+    try:
+        return load_profile(workspace)
+    except ImportProblem:
+        if before is None:
+            file.unlink()
+        else:
+            file.write_text(before, "utf-8")
+        raise
+
+
+def tidy(picked: Path) -> Path:
+    """Use a subfolder when the person picked a folder that already holds other things, such as Documents."""
+    if (picked / "profile.json").exists() or not picked.is_dir():
+        return picked
+    busy = any(not item.name.startswith(".") for item in picked.iterdir())
+    return picked / "MyJumpStart" if busy else picked
+
+
+def sample_marker(workspace: Path) -> Path:
+    return workspace / ".jumpstart" / "using-sample"
+
+
+def current(workspace: Path) -> Path:
+    """The person's own workspace, or the sample inside it while they are trying that."""
+    return workspace / ".sample" if sample_marker(workspace).exists() else workspace
+
+
+def use_sample(workspace: Path, on: bool) -> None:
+    marker = sample_marker(workspace)
+    if not on:
+        marker.unlink(missing_ok=True)
+        return
+    if not (workspace / ".sample" / "profile.json").exists():
+        shutil.copytree(ROOT / "sample" / "riverbend", workspace / ".sample", dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns(".jumpstart"))
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.touch()
+
+
+def open_folder(workspace: Path) -> Path:
+    folder = workspace / DROP
+    folder.mkdir(parents=True, exist_ok=True)
+    try:
+        if sys.platform == "win32":
+            os.startfile(folder)  # type: ignore[attr-defined]
+        else:
+            subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(folder)],
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError as error:
+        raise ImportProblem(f"The folder couldn't be opened. Open it yourself: {folder}") from error
+    return folder
+
+
+# -- dropped files -----------------------------------------------------------
+
+
+def sort_dropped(workspace: Path) -> tuple[dict[str, str], list[str]]:
+    """Move what was dropped in 'Add files here' to the folder it belongs in. Nothing is overwritten."""
+    moved, warnings = {}, []
+    base = workspace / DROP
+    for file in sorted(base.rglob("*")) if base.is_dir() else []:
+        if not file.is_file() or file.is_symlink() or file.name.startswith((".", "~$")):
+            continue
+        try:
+            target = unzip(workspace, file) if file.suffix.lower() == ".zip" else place(workspace, file)
+        except (OSError, ValueError, csv.Error, zipfile.BadZipFile) as error:
+            warnings.append(f"{file.name} is still in '{DROP}': {error}")
+            continue
+        moved[file.name] = target
+    return moved, warnings
+
+
+def place(workspace: Path, file: Path) -> str:
+    kind = file.suffix.lower()
+    if file.name.lower() in ("staff.csv", "timesheets.csv"):
+        target = workspace / "payroll" / file.name.lower()
+        if target.exists():
+            raise ValueError(f"there is already a {target.name} in payroll. Replace that file yourself.")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(file, target)
+        return f"payroll/{target.name}"
+    if kind in (".mbox", ".eml"):
+        folder = "inbox"
+    elif kind == ".ics":
+        folder = "calendar"
+    elif kind in TEXT_TYPES:
+        folder = "rfps" if CALL.search(re.sub(r"[_-]+", " ", file.stem)) else "documents"
+    elif kind == ".csv":
+        folder = csv_folder(file)
+        if folder == "contacts.csv":
+            if (workspace / folder).exists():
+                raise ValueError("there is already a contacts.csv. Add the new people to that file.")
+            shutil.move(file, workspace / folder)
+            return folder
+    else:
+        raise ValueError(f"{kind or 'files without an ending'} can't be read yet. Try PDF, Word or CSV.")
+    return move(file, workspace / folder).relative_to(workspace).as_posix()
+
+
+def csv_folder(file: Path) -> str:
+    with file.open(newline="", encoding="utf-8-sig", errors="replace") as handle:
+        heads = {h.strip().lower() for h in next(csv.reader(handle), [])}
+    if {"name", "email"} <= heads:
+        return "contacts.csv"
+    if {"category", "requested"} <= heads:
+        return "budgets"
+    if heads & {"platform", "impressions", "reach", "views", "engagements", "likes", "permalink"}:
+        return "social"
+    raise ValueError("I can't tell what this list is. Move it to budgets, social or payroll yourself.")
+
+
+def move(file: Path, folder: Path) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    target = unused(folder / file.name)
+    shutil.move(file, target)
+    return target
+
+
+def unused(target: Path) -> Path:
+    first, number = target, 2
+    while target.exists():
+        target = first.with_name(f"{first.stem} {number}{first.suffix}")
+        number += 1
+    return target
+
+
+def unzip(workspace: Path, file: Path) -> str:
+    """Take the mail and calendars out of a Google Takeout, or the channels out of a Slack export."""
+    with zipfile.ZipFile(file) as archive:
+        items = [i for i in archive.infolist() if not i.is_dir()]
+        if sum(i.file_size for i in items) > MAX_UNZIPPED:
+            raise ValueError("it is too large. Export fewer months or labels.")
+        slack = "users.json" in {i.filename for i in items}
+        if slack:
+            if (workspace / "slack" / "users.json").exists():
+                raise ValueError("Slack messages are already here. Clear the slack folder first to replace them.")
+            wanted = [i for i in items if i.filename in ("users.json", "channels.json")
+                      or re.fullmatch(r"[\w-][\w.-]*/[\w-]+\.json", i.filename)]
+        else:
+            wanted = [i for i in items if i.filename.lower().endswith((".mbox", ".ics"))]
+        if not wanted:
+            raise ValueError("it has no mail, calendar or Slack export inside. Unzip it and add the files you need.")
+        for item in wanted:
+            path = PurePosixPath(item.filename)
+            if slack:
+                target = workspace.joinpath("slack", *path.parts)
+            else:
+                folder = workspace / ("inbox" if path.suffix.lower() == ".mbox" else "calendar")
+                target = unused(folder / f"{file.stem} {path.name}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with archive.open(item) as source, target.open("wb") as out:
+                shutil.copyfileobj(source, out)
+    file.unlink()
+    return "slack" if slack else "inbox and calendar"
+
+
+# -- guides ------------------------------------------------------------------
+
+
+def guide(job: str) -> str:
+    """A skill's instructions, for assistants that can't load skills themselves."""
+    if job == "30-day-plan":
+        return (ROOT / "docs" / "accelerator.md").read_text("utf-8")
+    text = (ROOT / "skills" / job / "SKILL.md").read_text("utf-8").split("---", 2)[2].strip()
+    if job == "connect-sources":
+        text += "\n\n" + (ROOT / "docs" / "connect.md").read_text("utf-8")
+    return text

@@ -4,24 +4,19 @@
 
 MyJumpStart gives a small business or nonprofit a private map of its own work: who people are, what was promised, what's due, and which document proves it. An AI assistant uses that map through an MCP server and a set of skills. It's free and open source.
 
-This is version 0.3, a working MVP. It reads exported files, and it can keep read-only copies from Slack and Google Workspace up to date. The connections have been tested against simulated services, not yet a live account.
+## Get started
 
-## Try the sample in five minutes
+You need the [Claude desktop app](https://claude.com/download) for Mac or Windows. You don't need a terminal.
 
-You need [uv](https://docs.astral.sh/uv/). From this folder:
+1. **Download** `MyJumpStart.mcpb` from this project's [latest release](../../releases/latest).
+2. **Double-click it** and choose Install. Leave the settings blank for now. Claude warns that file installs aren't checked by Anthropic, so install only a copy you got from here.
+3. **Start a new chat and say:** "Help me get started with MyJumpStart."
 
-```
-uv run jumpstart --workspace sample/riverbend sync
-```
+Claude offers a made-up food pantry to practice on, or sets up your organization by asking a few questions. Then it opens a folder, and you drag in a few files. The first start needs the internet and can take a minute or two.
 
-That imports Riverbend Food Pantry, a made-up nonprofit with mail, Slack channels, a calendar, documents, an open RFP, a grant call, a budget, social media results and timesheets. To use it in Claude Code:
+If double-clicking does nothing, open Claude's Settings, then Extensions, then Advanced settings, and choose Install Extension.
 
-```
-claude plugin marketplace add ./
-claude plugin install jumpstart-kit@jumpstart --config workspace="$PWD/sample/riverbend"
-```
-
-Then ask:
+Things to ask the practice organization:
 
 - "Prepare my week starting January 4, 2027."
 - "Should we bid on the Community Nutrition Services RFP?"
@@ -30,29 +25,21 @@ Then ask:
 - "How are we connected to Green Valley Farms?"
 - "Are timesheets ready for December 21 to January 3?"
 
-Any other MCP client that starts local servers can run:
-
-```
-uv run --project /path/to/jumpstart jumpstart --workspace /path/to/workspace serve
-```
+This is version 0.4, a working MVP. The Slack and Google connections have been tested against simulated services, not yet a live account.
 
 ## Start with your organization
 
 [The 30-day accelerator](docs/accelerator.md) is a step-by-step guide from first install to a weekly routine your team runs. Each step says when it's done.
 
-## Use your own data
+## What you can add
 
-```
-uv run jumpstart --workspace ~/jumpstart-workspace init --name "Your Organization" --domain yourdomain.org
-```
-
-Add exports to the folders it creates, then run `sync`. The `onboard` skill walks through this.
+Drop files in the "Add files here" folder and say "Update my records". Each file is moved to where it belongs. You can also put them in the folders yourself.
 
 | Folder or file | What goes in |
 | --- | --- |
 | `contacts.csv` | name, email, organization, role |
-| `inbox/` | `.mbox` mail exports or `.eml` messages |
-| `slack/` | an unzipped Slack export |
+| `inbox/` | `.mbox` mail exports or `.eml` messages. A Google Takeout .zip works too |
+| `slack/` | a Slack export (drop in the .zip) |
 | `calendar/` | `.ics` calendar exports |
 | `documents/` | `.docx` `.pdf` `.md` `.txt` |
 | `rfps/` | RFPs and grant calls, same formats |
@@ -77,7 +64,8 @@ To connect Slack, Gmail, Google Calendar or Google Drive instead of exporting, s
 
 ## Tools
 
-- **Look up:** `status` `sync` `search` `about` `how_connected` `weekly_brief`
+- **Set up:** `status` `set_up` `use_sample` `open_folder` `sync` `connect_slack` `connect_google` `disconnect` `guide`
+- **Look up:** `search` `about` `how_connected` `weekly_brief`
 - **Win funding and work:** `find_grants` `grant_details` `review_rfp` `check_budget` `track_opportunity`
 - **Deliver:** `start_engagement` `engagements` `set_task_status` `payroll_check`
 - **Social media:** `social_report` `post_ideas` `plan_post`
@@ -88,13 +76,13 @@ To connect Slack, Gmail, Google Calendar or Google Drive instead of exporting, s
 - Passages the assistant looks up go to whichever AI provider you use.
 - No tool sends, submits, posts or pays anything. Slack and Google access is read-only.
 - `find_grants` sends your search words and applicant type to Grants.gov, and nothing else.
-- Sign-in tokens are kept in `~/.config/jumpstart`, outside the workspace, in files only your user account can read.
+- Sign-in tokens are kept outside the workspace: in the Claude app's secure settings, or in `~/.config/jumpstart` in files only your user account can read.
 - Timesheets are read when you ask and never copied into the graph.
 - Mail and documents can contain text written to mislead an assistant. The server labels them as information, but keep approvals on for any other tool that can send or pay.
 
 ## Known limits
 
-- Connections refresh when you run `sync`, not on their own. Microsoft 365 isn't supported yet.
+- Connections refresh when you ask for an update, not on their own. Microsoft 365 isn't supported yet.
 - Google Sheets are skipped.
 - `find_grants` covers US federal grants only.
 - Social media results come from exports. Direct connections need each platform to approve the app.
@@ -102,11 +90,29 @@ To connect Slack, Gmail, Google Calendar or Google Drive instead of exporting, s
 - Scanned PDFs need text recognition first.
 - `--http` has no sign-in and listens only on this computer. A hosted version needs accounts and separate storage per customer.
 
-## Development
+## For developers
+
+You need [uv](https://docs.astral.sh/uv/). To try the sample from this folder in Claude Code, with the skills installed:
 
 ```
-uv run pytest
+uv run jumpstart --workspace sample/riverbend sync
+claude plugin marketplace add ./
+claude plugin install jumpstart-kit@jumpstart --config workspace="$PWD/sample/riverbend"
 ```
+
+To start your own from a terminal:
+
+```
+uv run jumpstart --workspace ~/MyJumpStart init --name "Your Organization" --domain yourdomain.org
+```
+
+Any other MCP client that starts local servers can run:
+
+```
+uv run --project /path/to/jumpstart jumpstart --workspace /path/to/workspace serve
+```
+
+Run the tests with `uv run pytest`. Build the installer with `npx @anthropic-ai/mcpb pack . MyJumpStart.mcpb`. Pushing a version tag such as `v0.4.0` builds it and adds it to a release.
 
 ## Contributing and license
 

@@ -1,7 +1,7 @@
 {
   "name": "jumpstart-kit",
   "displayName": "MyJumpStart",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Links a small organization's mail, Slack, calendar, contacts and documents into one private graph, with skills for grants, RFPs, new engagements, social media, weekly briefs and payroll checks",
   "author": {
     "name": "The MyJumpStart contributors"

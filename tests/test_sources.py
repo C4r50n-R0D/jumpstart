@@ -182,7 +182,7 @@ async def test_sync_warns_when_not_signed_in_and_still_imports(workspace):
     connect.save_settings(workspace, "slack", {"channels": ["team"]})
     async with Client(build(workspace)) as client:
         result = await Caller(client)("sync")
-    assert "jumpstart connect slack" in result["warnings"][0] and result["loaded"]["channel"] == 2
+    assert "Not signed in to Slack" in result["warnings"][0] and result["loaded"]["channel"] == 2
 
 
 async def test_slack_messages_link_to_people_but_channels_are_not_introductions(call):  # noqa: F811

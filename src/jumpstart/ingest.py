@@ -51,7 +51,7 @@ def slug(text: str) -> str:
 def load_profile(workspace: Path) -> dict:
     file = workspace / "profile.json"
     if not file.exists():
-        raise ImportProblem(f"No profile.json in {workspace}. Run 'jumpstart init' or the onboard skill first.")
+        raise ImportProblem(f"No profile.json in {workspace}. Set up the organization first.")
     try:
         profile = json.loads(file.read_text("utf-8"))
         ZoneInfo(profile.get("timezone", "America/New_York"))

@@ -1,0 +1,177 @@
+{
+  "manifest_version": "0.4",
+  "name": "myjumpstart",
+  "display_name": "MyJumpStart",
+  "version": "0.4.0",
+  "description": "A private map of your organization's work, for grants, RFPs, weekly briefs and more",
+  "long_description": "MyJumpStart links your mail, calendar, contacts and documents on your own computer, so Claude can prepare your week, answer RFPs, write grants and plan posts from your real records.\n\nAfter you install it, start a new chat and say: **Help me get started with MyJumpStart.**\n\nEvery setting is optional. The first start needs an internet connection and can take a minute or two.",
+  "author": {
+    "name": "The MyJumpStart contributors"
+  },
+  "license": "Apache-2.0",
+  "icon": "icon.png",
+  "keywords": [
+    "small-business",
+    "nonprofit",
+    "grants",
+    "rfp"
+  ],
+  "server": {
+    "type": "uv",
+    "entry_point": "src/jumpstart/cli.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--quiet",
+        "--frozen",
+        "--no-dev",
+        "--directory",
+        "${__dirname}",
+        "jumpstart",
+        "serve"
+      ],
+      "env": {
+        "JUMPSTART_WORKSPACE": "${user_config.folder}",
+        "JUMPSTART_SLACK_TOKEN": "${user_config.slack_token}",
+        "JUMPSTART_GOOGLE_CLIENT": "${user_config.google_client}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "status",
+      "description": "Shows what is set up, connected and missing"
+    },
+    {
+      "name": "sync",
+      "description": "Sorts new files and imports everything"
+    },
+    {
+      "name": "guide",
+      "description": "Steps for doing one job well"
+    },
+    {
+      "name": "set_up",
+      "description": "Creates your folder and organization details"
+    },
+    {
+      "name": "use_sample",
+      "description": "Switches the made-up sample organization on or off"
+    },
+    {
+      "name": "open_folder",
+      "description": "Opens the folder to drag files into"
+    },
+    {
+      "name": "connect_slack",
+      "description": "Copies chosen Slack channels, read-only"
+    },
+    {
+      "name": "connect_google",
+      "description": "Copies chosen Gmail labels, calendars and Drive folders, read-only"
+    },
+    {
+      "name": "disconnect",
+      "description": "Forgets a sign-in and deletes its copies"
+    },
+    {
+      "name": "search",
+      "description": "Finds passages in your mail and documents"
+    },
+    {
+      "name": "about",
+      "description": "Everything linked to a person, organization or document"
+    },
+    {
+      "name": "how_connected",
+      "description": "The path between two people or organizations"
+    },
+    {
+      "name": "weekly_brief",
+      "description": "Meetings, deadlines and mail waiting for a reply"
+    },
+    {
+      "name": "review_rfp",
+      "description": "Requirements in an RFP or grant call"
+    },
+    {
+      "name": "track_opportunity",
+      "description": "Saves an RFP or grant and its deadline"
+    },
+    {
+      "name": "start_engagement",
+      "description": "Sets up a project with owners and dates"
+    },
+    {
+      "name": "engagements",
+      "description": "Projects and opportunities with progress"
+    },
+    {
+      "name": "set_task_status",
+      "description": "Updates one task"
+    },
+    {
+      "name": "find_grants",
+      "description": "Searches open US federal grants"
+    },
+    {
+      "name": "grant_details",
+      "description": "Award size, eligibility and deadline of a grant"
+    },
+    {
+      "name": "check_budget",
+      "description": "Compares a budget with a funder's limits"
+    },
+    {
+      "name": "payroll_check",
+      "description": "Finds timesheet problems before payroll"
+    },
+    {
+      "name": "social_report",
+      "description": "How your posts did"
+    },
+    {
+      "name": "post_ideas",
+      "description": "Post ideas from your own facts"
+    },
+    {
+      "name": "plan_post",
+      "description": "Adds a post to the content calendar"
+    }
+  ],
+  "prompts": [
+    {
+      "name": "get_started",
+      "description": "Set up MyJumpStart, or try the sample organization",
+      "text": "Help me get started with MyJumpStart. Check its status, then take me through setup one step at a time."
+    }
+  ],
+  "user_config": {
+    "folder": {
+      "type": "directory",
+      "title": "Where to keep your records",
+      "description": "Optional. Leave blank to use a MyJumpStart folder in your home folder.",
+      "required": false
+    },
+    "slack_token": {
+      "type": "string",
+      "title": "Slack bot token",
+      "description": "Optional. Skip this for now. Claude will tell you if you need it.",
+      "sensitive": true,
+      "required": false
+    },
+    "google_client": {
+      "type": "file",
+      "title": "Google client file",
+      "description": "Optional. Skip this for now. Claude will tell you if you need it.",
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32"
+    ]
+  }
+}

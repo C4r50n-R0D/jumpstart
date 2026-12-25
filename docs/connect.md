@@ -2,7 +2,7 @@
 
 Both connections are read-only. You choose what is copied. Copies go into your workspace as ordinary files, and sign-in tokens go in `~/.config/jumpstart`, readable only by your user account.
 
-Run these commands from the MyJumpStart folder. Replace the workspace path with yours.
+In the Claude app you can do this in a chat. Say "Connect my Slack" or "Connect my Google account" and Claude takes you through it. The token and client file go in **Settings > Extensions > MyJumpStart**, never in the chat.
 
 ## Connect Slack
 
@@ -12,15 +12,17 @@ Each organization makes its own Slack app. Slack gives these internal apps norma
 2. Under OAuth & Permissions, add these bot token scopes: `channels:read`, `channels:history`, `users:read`, `users:read.email`. For private channels, also add `groups:read` and `groups:history`.
 3. Install the app to the workspace and copy the bot token. It starts with `xoxb-`.
 4. In each channel you want, type `/invite @your-app-name`.
-5. Run this and paste the token when asked. It isn't shown on screen.
+5. In the Claude app, paste the token under **Slack bot token** in MyJumpStart's settings, then tell Claude which channels to copy.
+
+From a terminal instead, run this in the MyJumpStart folder and paste the token when asked. It isn't shown on screen.
 
 ```
-uv run jumpstart --workspace ~/jumpstart-workspace connect slack --channel programs --channel funding
+uv run jumpstart --workspace ~/MyJumpStart connect slack --channel programs --channel funding
 ```
 
-Direct messages are never read. Add `--private` for private channels and `--days 30` to copy less history.
+Direct messages are never read. Private channels are left out unless you ask for them (`--private`). It copies 90 days unless you choose another number (`--days 30`).
 
-Without an app, unzip a Slack export and put its contents in the workspace's `slack` folder.
+Without an app, drop a Slack export .zip in the "Add files here" folder.
 
 ## Connect Google Workspace
 
@@ -29,22 +31,26 @@ You need a Google Workspace administrator, or permission to create a Google Clou
 1. At console.cloud.google.com, create a project and turn on the APIs you'll use: Gmail, Google Calendar, Google Drive.
 2. Set up the OAuth consent screen with the user type **Internal**. Google doesn't ask internal apps to go through its public review.
 3. Create an OAuth client of type **Desktop app** and download its JSON file.
-4. Run this. A browser opens for you to sign in and approve.
+4. In the Claude app, choose that file under **Google client file** in MyJumpStart's settings, then tell Claude which mail labels, calendars and Drive folders to copy. A browser opens for you to sign in and approve.
+
+From a terminal instead:
 
 ```
-uv run jumpstart --workspace ~/jumpstart-workspace connect google --client ~/Downloads/client_secret.json \
+uv run jumpstart --workspace ~/MyJumpStart connect google --client ~/Downloads/client_secret.json \
   --mail-label Work --calendar primary --drive-folder FOLDER_ID --rfp-folder FOLDER_ID
 ```
 
-A folder's id is the last part of its web address. Only the permissions your choices need are requested. Mail attachments aren't copied. Drive permission covers every file you can open, because Google has no read-only permission for one folder, but MyJumpStart reads only the folders you name.
+Paste a Drive folder's link, or its id, which is the last part of the link. Only the permissions your choices need are requested. Mail attachments aren't copied. Drive permission covers every file you can open, because Google has no read-only permission for one folder, but MyJumpStart reads only the folders you name.
 
 With a personal Gmail account the user type can only be External. While that project is in testing, Google ends the sign-in after 7 days, so you'd need to connect again each week.
 
 ## Refresh or stop
 
+In a chat, say "Update my records" or "Disconnect Slack". From a terminal:
+
 ```
-uv run jumpstart --workspace ~/jumpstart-workspace sync
-uv run jumpstart --workspace ~/jumpstart-workspace disconnect slack
+uv run jumpstart --workspace ~/MyJumpStart sync
+uv run jumpstart --workspace ~/MyJumpStart disconnect slack
 ```
 
 If a refresh fails, the last copy is kept and `sync` says why. Disconnecting deletes the token and the copies. Also remove the app in Slack or in your Google account to end its access.

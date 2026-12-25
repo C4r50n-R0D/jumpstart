@@ -31,7 +31,7 @@ from pathlib import Path
 import icalendar
 import requests
 
-from .ingest import mail_text
+from .ingest import load_profile, mail_text
 
 GMAIL = "https://gmail.googleapis.com/gmail/v1/users/me"
 CALENDAR = "https://www.googleapis.com/calendar/v3/calendars"
@@ -83,6 +83,12 @@ def secret_file(workspace: Path, name: str) -> Path:
     return base / hashlib.sha256(str(workspace.resolve()).encode()).hexdigest()[:16] / f"{name}.json"
 
 
+def setting(name: str) -> str:
+    """A value from the installer's settings screen. One left blank can arrive as an unfilled ${placeholder}."""
+    value = os.environ.get(name, "").strip()
+    return "" if value.startswith("${") else value
+
+
 def save_secret(workspace: Path, name: str, value: dict) -> None:
     file = secret_file(workspace, name)
     file.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -92,9 +98,11 @@ def save_secret(workspace: Path, name: str, value: dict) -> None:
 
 
 def load_secret(workspace: Path, name: str) -> dict:
+    if name == "slack" and setting("JUMPSTART_SLACK_TOKEN"):
+        return {"token": setting("JUMPSTART_SLACK_TOKEN")}
     file = secret_file(workspace, name)
     if not file.exists():
-        raise ConnectionProblem(f"Not signed in to {name.title()}. Run: jumpstart connect {name}")
+        raise ConnectionProblem(f"Not signed in to {name.title()}. Connect {name.title()} again.")
     return json.loads(file.read_text())
 
 
@@ -147,8 +155,8 @@ class Slack:
         if not data.get("ok"):
             error = data.get("error", "unknown error")
             hint = {
-                "invalid_auth": "The token isn't valid. Run: jumpstart connect slack",
-                "token_revoked": "The token was revoked. Run: jumpstart connect slack",
+                "invalid_auth": "The token isn't valid. Check it in the extension's settings, or connect Slack again.",
+                "token_revoked": "The token was revoked. Make a new one and connect Slack again.",
                 "missing_scope": f"The Slack app needs the permission {data.get('needed', '')}.",
                 "not_in_channel": "The app isn't in that channel. In Slack, type /invite and the app's name there.",
             }.get(error, "")
@@ -212,6 +220,21 @@ class Slack:
         return {"messages": sum(map(len, days.values())), "warnings": warnings}
 
 
+def connect_slack(workspace: Path, channels: list[str], days: int, private: bool) -> str:
+    load_profile(workspace)
+    chosen = [c.strip().lstrip("#") for c in channels if c.strip()]
+    if not chosen:
+        raise ConnectionProblem("Choose at least one channel.")
+    try:
+        load_secret(workspace, "slack")
+    except ConnectionProblem:
+        raise ConnectionProblem("There is no Slack token yet. In the Claude app, open Settings, Extensions, MyJumpStart "
+                                "and paste it under Slack bot token, not in chat.") from None
+    team = Slack(workspace).call("auth.test").get("team", "")
+    save_settings(workspace, "slack", {"channels": chosen, "days": days, "private": private})
+    return team
+
+
 # -- Google ------------------------------------------------------------------
 
 
@@ -221,11 +244,35 @@ def google_scopes(chosen: dict) -> list[str]:
 
 
 def google_sign_in(workspace: Path, client_file: Path, chosen: dict) -> None:
-    from google_auth_oauthlib.flow import InstalledAppFlow
+    from google_auth_oauthlib.flow import InstalledAppFlow, WSGITimeoutError
 
-    flow = InstalledAppFlow.from_client_secrets_file(str(client_file), google_scopes(chosen))
-    credentials = flow.run_local_server(host="127.0.0.1", port=0, access_type="offline", prompt="consent")
+    try:
+        flow = InstalledAppFlow.from_client_secrets_file(str(client_file), google_scopes(chosen))
+    except ValueError as error:
+        raise ConnectionProblem("That isn't a Google client file for a Desktop app. See docs/connect.md.") from error
+    # No printed prompt: standard output carries the MCP messages.
+    try:
+        credentials = flow.run_local_server(host="127.0.0.1", port=0, authorization_prompt_message="",
+                                            timeout_seconds=180, access_type="offline", prompt="consent")
+    except (WSGITimeoutError, AttributeError) as error:  # older versions raise AttributeError on a timeout
+        raise ConnectionProblem("Nobody finished the Google sign-in within three minutes. Try again.") from error
+    except Exception as error:
+        raise ConnectionProblem(f"Google sign-in didn't finish: {error}") from error
     save_secret(workspace, "google", json.loads(credentials.to_json()))
+
+
+def connect_google(workspace: Path, client: Path | None, chosen: dict) -> None:
+    load_profile(workspace)
+    for key in ("drive_folders", "rfp_folders"):  # a pasted folder link works as well as its id
+        chosen[key] = [re.sub(r"^.*/folders/([\w-]+).*$", r"\1", f.strip()) for f in chosen[key]]
+    if not google_scopes(chosen):
+        raise ConnectionProblem("Choose at least one mail label, calendar or Drive folder.")
+    client = client or Path(setting("JUMPSTART_GOOGLE_CLIENT") or "missing")
+    if not client.is_file():
+        raise ConnectionProblem("There is no Google client file yet. In the Claude app, open Settings, Extensions, "
+                                "MyJumpStart and choose it under Google client file. The connect-sources guide says how to get one.")
+    google_sign_in(workspace, client, chosen)
+    save_settings(workspace, "google", chosen)
 
 
 def google_session(workspace: Path):
@@ -238,7 +285,7 @@ def google_session(workspace: Path):
         try:
             credentials.refresh(Request())
         except RefreshError as error:
-            raise ConnectionProblem("Google sign-in has expired or was removed. Run: jumpstart connect google") from error
+            raise ConnectionProblem("Google sign-in has expired or was removed. Connect Google again.") from error
         save_secret(workspace, "google", json.loads(credentials.to_json()))
     return AuthorizedSession(credentials)
 
