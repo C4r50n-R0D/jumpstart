@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MyJumpStart</title>
-<meta name="claude:search" content="Draft landing page for MyJumpStart, a free, open source AI toolkit and 30-day accelerator for small businesses and nonprofits. A visitor picks an example question and sees the answer with its sources, then reads the five steps of the accelerator, the jobs it helps with and how records stay private. White Swiss-style page in black Helvetica with soft and deep green accents, line icons and a 30-day ruler that marks when each step happens.">
+<meta name="claude:search" content="Draft landing page for MyJumpStart, a free, open source AI toolkit and 30-day accelerator for small businesses and nonprofits. A visitor picks an example question and sees the answer with its sources, then reads the five steps of the accelerator, the jobs it helps with and how records stay private. White Swiss-style page in black Helvetica with soft and deep green accents, line icons and a clickable 30-day timeline of the steps.">
 <style>
 :root{color-scheme:light;--ink:#000;--paper:#fff;--grey:#f7f7f8;--quiet:#595959;--rule:#c9c9cc;--soft:#cfe8dc;--deep:#14523f}
 *{box-sizing:border-box;min-width:0}
@@ -25,10 +25,7 @@ nav a{display:inline-flex;min-height:56px;align-items:center;text-decoration:non
 h1{padding-top:28px;font-size:clamp(30px,4.2vw,58px);line-height:1.02;letter-spacing:-.045em}
 h1 span{display:block;max-width:12em;text-wrap:balance}
 h1 strong{display:block;color:var(--deep);margin:.02em 0 0 -.055em;font-size:clamp(88px,25.4vw,350px);line-height:.86;padding-bottom:.11em;letter-spacing:-.075em;white-space:nowrap}
-.days{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));border-left:1px solid var(--rule)}
-.days i{border-right:1px solid var(--rule);font:400 13px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;padding:7px 0 0 6px;height:34px}
-.ruler{margin-top:26px;border-top:1px solid var(--ink)}
-.lead{padding-block:28px 88px;align-items:end}
+.lead{padding-block:20px 56px;align-items:end}
 .lead p{grid-column:1/8;font-size:clamp(20px,2vw,26px);line-height:1.28;letter-spacing:-.015em}
 .lead a{grid-column:9/13}
 .btn{display:flex;align-items:center;min-height:60px;padding:0 20px;background:var(--deep);color:#fff;font-weight:700;font-size:18px;text-decoration:none}
@@ -38,7 +35,7 @@ h1 strong{display:block;color:var(--deep);margin:.02em 0 0 -.055em;font-size:cla
 .qs button{display:block;width:100%;min-height:64px;padding:12px 14px;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none;color:inherit;font:inherit;font-size:18px;line-height:1.25;text-align:left;cursor:pointer}
 .qs button:hover{background:var(--grey)}
 .qs button[aria-selected=true]{background:var(--soft);font-weight:700}
-.sheet{grid-column:5/13;min-height:430px;padding-top:18px}
+.sheet{grid-column:5/13;min-height:380px;padding-top:18px}
 .sheet>p{font-size:clamp(24px,2.7vw,36px);line-height:1.12;font-weight:700;letter-spacing:-.035em;margin-bottom:32px;text-wrap:pretty}
 .sheet li{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:24px;padding:12px 0;border-top:1px solid var(--rule)}
 .sheet li span{grid-column:span 2}.sheet li div{grid-column:span 6}
@@ -47,32 +44,46 @@ h1 strong{display:block;color:var(--deep);margin:.02em 0 0 -.055em;font-size:cla
 .sheet .ic{width:22px;height:22px;stroke-width:1.8}
 .sheet li span{display:flex;gap:10px;align-items:start}
 .note{font-size:14px;color:var(--quiet);padding-top:14px}
-section{padding-top:120px}
-.head h2{grid-column:1/8}.head p{grid-column:9/13;align-self:end}
-.steps{margin-top:48px;border-bottom:1px solid var(--ink)}
-.steps li{border-top:1px solid var(--ink)}
-.steps .grid{padding-block:14px 26px}
-.steps .when{grid-column:1/3;font-variant-numeric:tabular-nums}
-.steps h3{grid-column:3/6;display:flex;gap:14px;font-size:24px}.steps h3 .ic{width:30px;height:30px;margin-top:-1px}
-.steps .do{grid-column:6/10}
-.steps .get{grid-column:10/13}.steps .get b{display:block;font-weight:400;color:var(--quiet)}.steps .get p{font-weight:700}
-.steps .on{background:var(--soft);border-color:var(--soft)}
-.steps .days i{height:44px}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 24px;margin-top:40px}
-.cards li{border-top:1px solid var(--ink);padding-top:18px}
-.cards .ic{width:44px;height:44px;stroke-width:1.4;margin-bottom:18px}
-.cards h3{margin-bottom:6px}.cards p{max-width:34ch}
-.end{margin-top:120px;padding-block:36px 40px;background:var(--deep);color:#fff}.end :focus-visible{outline-color:#fff}
-.end h2{grid-column:1/13;font-size:clamp(44px,9.4vw,132px);line-height:.88;letter-spacing:-.065em;margin-bottom:72px}
+section{padding-top:84px}
+.head h2{grid-column:1/9}.head p{grid-column:9/13;align-self:end}
+.line30{margin-top:32px;border-bottom:1px solid var(--ink)}
+.tabs,.cells{display:grid;grid-template-columns:4fr repeat(30,minmax(0,1fr))}
+.tabs button{grid-column:span 7;display:block;padding:14px 10px 14px 8px;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tabs button:first-child{grid-column:span 1}.tabs button:last-child{grid-column:span 9}
+.tabs .ic{width:30px;height:30px;margin-bottom:10px}
+.tabs b{display:block;font-size:18px;line-height:1.15;letter-spacing:-.02em}.tabs span{font-size:15px;color:var(--quiet)}
+.tabs button:hover{background:var(--grey)}
+.tabs button[aria-selected=true]{background:var(--soft)}.tabs button[aria-selected=true] span{color:inherit}
+.cells{border-block:1px solid var(--ink)}
+.cells i{height:34px;padding:8px 0 0 7px;border-right:1px solid var(--rule);font-size:13px;font-style:normal;line-height:1;font-variant-numeric:tabular-nums}
+.cells i:last-child{border:0}.cells .on{background:var(--soft)}
+.step{padding-block:24px 30px}.step[hidden]{display:none}
+.step h3{grid-column:1/5;font-size:28px;line-height:1.08}.step .do{grid-column:5/9;font-size:19px}
+.step .get{grid-column:9/13}.get b{display:block;font-weight:400;color:var(--quiet)}.get p{font-size:19px;font-weight:700}
+.half{grid-column:span 6}.half h2{font-size:clamp(30px,3.2vw,44px)}
+.rows{margin-top:24px;border-bottom:1px solid var(--rule)}
+details{border-top:1px solid var(--rule)}
+summary{display:flex;align-items:center;gap:14px;min-height:58px;font-size:19px;font-weight:700;letter-spacing:-.02em;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .ic{width:28px;height:28px}
+summary::after{content:"";width:10px;height:10px;margin:0 6px 4px auto;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details[open] summary::after{transform:rotate(225deg);margin-bottom:-6px}
+summary:hover{background:var(--grey)}
+details p{padding:0 40px 18px 42px}
+.end{margin-top:84px;padding-block:32px 28px;background:var(--deep);color:#fff}.end :focus-visible{outline-color:#fff}
+.end h2{grid-column:1/13;font-size:clamp(38px,6vw,84px);line-height:.92;letter-spacing:-.055em;margin-bottom:28px}
 .end .a{grid-column:1/7;font-size:19px}.end .b{grid-column:9/13}
 .end h3{margin-bottom:6px}
-.end small{grid-column:1/13;border-top:1px solid #7fa899;margin-top:56px;padding-top:12px;font-size:14px}
-@media(max-width:900px){.in{padding-inline:20px}section{padding-top:80px}.end{margin-top:80px}.grid{column-gap:16px}
-.lead{padding-bottom:64px;row-gap:24px}.lead p,.lead a,.qs,.sheet,.head h2,.head p,.end .a,.end .b{grid-column:1/13}
-.head p{margin-top:16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 16px;margin-top:28px}.end .b{margin-top:32px}.end h2{margin-bottom:40px}.sheet{min-height:0;padding-top:24px}
-.steps .when{grid-column:1/13;margin-bottom:8px}.steps h3{grid-column:1/13;margin-bottom:8px}.steps .do{grid-column:1/13}.steps .get{grid-column:1/13;margin-top:14px}
-.days i{font-size:0;padding:0;height:18px}.steps .days i{height:22px}.ruler i:nth-child(1),.ruler i:nth-child(10),.ruler i:nth-child(20),.ruler i:nth-child(30){font-size:12px;padding-top:24px;height:18px;overflow:visible}.ruler{margin-bottom:22px}.ruler i:nth-child(30){direction:rtl}}
-@media(max-width:560px){nav{gap:12px}nav b{font-size:18px}nav div{gap:12px;font-size:15px;white-space:nowrap}.cards{grid-template-columns:minmax(0,1fr);gap:0}.cards li{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:16px;padding:16px 0 20px;border-color:var(--rule)}.cards .ic{width:32px;height:32px;grid-row:1/3;margin:0}.sheet li{display:block}.sheet li span{color:var(--quiet);margin-bottom:6px}}
+.end small{grid-column:1/13;border-top:1px solid #7fa899;margin-top:32px;padding-top:12px;font-size:14px}
+@media(max-width:900px){.in{padding-inline:20px}section{padding-top:60px}.end{margin-top:60px}.grid{column-gap:16px}
+.lead{padding-bottom:44px;row-gap:24px}.lead p,.lead a,.qs,.sheet,.head h2,.head p,.half,.end .a,.end .b,.step h3,.step .do,.step .get{grid-column:1/13}
+.head p{margin-top:12px}.half+.half{margin-top:48px}.end .b{margin-top:24px}.sheet{min-height:0;padding-top:24px}
+.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.tabs button,.tabs button:first-child,.tabs button:last-child{grid-column:span 1;padding:12px 6px}
+.tabs b{font-size:15px}.tabs span{font-size:13px}
+.cells{display:none}.tabs{border-bottom:1px solid var(--ink)}.step h3{font-size:24px}.step .do{margin:8px 0 14px;font-size:17px}.get p{font-size:17px}}
+@media(max-width:560px){nav{gap:12px}nav b{font-size:18px}nav div{gap:12px;font-size:15px;white-space:nowrap}.sheet li{display:block}.sheet li span{color:var(--quiet);margin-bottom:6px}
+.tabs button{display:grid;justify-items:center;text-align:center}.tabs b{display:none}.tabs .ic{margin-bottom:6px}.tabs span{font-size:12px;line-height:1.2}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.qs button{min-height:76px;padding:10px;font-size:16px}}
 </style>
 </head>
 <body>
@@ -81,7 +92,6 @@ section{padding-top:120px}
 <header class="in">
 <nav aria-label="Main"><b>MyJumpStart</b><div><a href="#how">How it works</a><a href="#jobs">Jobs</a><a href="#get">Get it</a></div></nav>
 <h1><span>Put AI to work in your organization in </span><strong>30 days</strong></h1>
-<div class="days ruler" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i><i>18</i><i>19</i><i>20</i><i>21</i><i>22</i><i>23</i><i>24</i><i>25</i><i>26</i><i>27</i><i>28</i><i>29</i><i>30</i></div>
 <div class="grid lead"><p>MyJumpStart links your inbox, calendar, Slack and files, then helps you use them to win funding and run your week. It’s free and open source, for small businesses and nonprofits.</p>
 <a class="btn" href="#how">See how it works</a></div>
 </header>
@@ -90,29 +100,27 @@ section{padding-top:120px}
 <div class="sheet" id="sheet" role="tabpanel"><p></p><ul></ul></div></div>
 <p class="note">Examples use Riverbend Food Pantry, a made-up nonprofit. We wrote the answers from its sample records.</p></div>
 
-<section id="how"><div class="in"><div class="grid head"><h2>How the accelerator works</h2><p>Five steps over about a month. Follow the free guide yourself, or join the pilot and we’ll do it with you.</p></div>
-<ol class="steps">
-<li><div class="days" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="grid"><p class="when">Before day 1</p><h3><svg class="ic" aria-hidden="true"><use href="#target"/></svg>Pick one goal</h3><p class="do">Choose a deadline, name an owner and list what stays private.</p><div class="get"><b>You finish with</b><p>An owner and one goal for the month</p></div></div></li>
-<li><div class="days" aria-hidden="true"><i class="on">1</i><i class="on">2</i><i class="on">3</i><i class="on">4</i><i class="on">5</i><i class="on">6</i><i class="on">7</i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="grid"><p class="when">Days 1 to 7</p><h3><svg class="ic" aria-hidden="true"><use href="#link"/></svg>Connect your records</h3><p class="do">Choose the mail, channels and folders it can read. It changes nothing.</p><div class="get"><b>You finish with</b><p>A real question answered from your own records</p></div></div></li>
-<li><div class="days" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on">8</i><i class="on">9</i><i class="on">10</i><i class="on">11</i><i class="on">12</i><i class="on">13</i><i class="on">14</i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="grid"><p class="when">Days 8 to 14</p><h3><svg class="ic" aria-hidden="true"><use href="#calendar-check"/></svg>Run your week from it</h3><p class="do">Start Monday with your meetings, deadlines and unanswered email.</p><div class="get"><b>You finish with</b><p>A weekly brief your team uses</p></div></div></li>
-<li><div class="days" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on">15</i><i class="on">16</i><i class="on">17</i><i class="on">18</i><i class="on">19</i><i class="on">20</i><i class="on">21</i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="grid"><p class="when">Days 15 to 21</p><h3><svg class="ic" aria-hidden="true"><use href="#file-pen-line"/></svg>Go after one grant or contract</h3><p class="do">Decide, draft from your own evidence, then review and send it yourself.</p><div class="get"><b>You finish with</b><p>A decision, and a draft that shows its sources</p></div></div></li>
-<li><div class="days" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on">22</i><i class="on">23</i><i class="on">24</i><i class="on">25</i><i class="on">26</i><i class="on">27</i><i class="on">28</i><i class="on">29</i><i class="on">30</i></div><div class="grid"><p class="when">Days 22 to 30</p><h3><svg class="ic" aria-hidden="true"><use href="#users"/></svg>Hand it to your team</h3><p class="do">Teach a second person, then add a job such as social posts.</p><div class="get"><b>You finish with</b><p>A weekly routine that runs without you</p></div></div></li>
-</ol></div></section>
+<section id="how"><div class="in"><div class="grid head"><h2>How the accelerator works</h2><p>Pick a step to see what happens. Follow the free guide yourself, or join the pilot and we’ll do it with you.</p></div>
+<div class="line30"><div class="tabs" role="tablist" aria-label="Accelerator steps"><button role="tab" id="s0" aria-controls="p0" aria-label="Pick one goal, Before day 1"><svg class="ic" aria-hidden="true"><use href="#target"/></svg><b>Pick one goal</b><span>Before</span></button><button role="tab" id="s1" aria-controls="p1" aria-label="Connect your records, Days 1 to 7"><svg class="ic" aria-hidden="true"><use href="#link"/></svg><b>Connect</b><span>Days 1–7</span></button><button role="tab" id="s2" aria-controls="p2" aria-label="Run your week from it, Days 8 to 14"><svg class="ic" aria-hidden="true"><use href="#calendar-check"/></svg><b>Run your week</b><span>Days 8–14</span></button><button role="tab" id="s3" aria-controls="p3" aria-label="Go after one grant or contract, Days 15 to 21"><svg class="ic" aria-hidden="true"><use href="#file-pen-line"/></svg><b>Go for funding</b><span>Days 15–21</span></button><button role="tab" id="s4" aria-controls="p4" aria-label="Hand it to your team, Days 22 to 30"><svg class="ic" aria-hidden="true"><use href="#users"/></svg><b>Hand it over</b><span>Days 22–30</span></button></div>
+<div class="cells" aria-hidden="true"><i data-s="0"></i><i data-s="1">1</i><i data-s="1">2</i><i data-s="1">3</i><i data-s="1">4</i><i data-s="1">5</i><i data-s="1">6</i><i data-s="1">7</i><i data-s="2">8</i><i data-s="2">9</i><i data-s="2">10</i><i data-s="2">11</i><i data-s="2">12</i><i data-s="2">13</i><i data-s="2">14</i><i data-s="3">15</i><i data-s="3">16</i><i data-s="3">17</i><i data-s="3">18</i><i data-s="3">19</i><i data-s="3">20</i><i data-s="3">21</i><i data-s="4">22</i><i data-s="4">23</i><i data-s="4">24</i><i data-s="4">25</i><i data-s="4">26</i><i data-s="4">27</i><i data-s="4">28</i><i data-s="4">29</i><i data-s="4">30</i></div>
+<div class="step grid" role="tabpanel" id="p0" aria-labelledby="s0"><h3>Pick one goal</h3><p class="do">Choose a deadline, name an owner and list what stays private.</p><div class="get"><b>You finish with</b><p>An owner and one goal for the month</p></div></div>
+<div class="step grid" role="tabpanel" id="p1" aria-labelledby="s1"><h3>Connect your records</h3><p class="do">Choose the mail, channels and folders it can read. It changes nothing.</p><div class="get"><b>You finish with</b><p>A real question answered from your own records</p></div></div>
+<div class="step grid" role="tabpanel" id="p2" aria-labelledby="s2"><h3>Run your week from it</h3><p class="do">Start Monday with your meetings, deadlines and unanswered email.</p><div class="get"><b>You finish with</b><p>A weekly brief your team uses</p></div></div>
+<div class="step grid" role="tabpanel" id="p3" aria-labelledby="s3"><h3>Go after one grant or contract</h3><p class="do">Decide, draft from your own evidence, then review and send it yourself.</p><div class="get"><b>You finish with</b><p>A decision, and a draft that shows its sources</p></div></div>
+<div class="step grid" role="tabpanel" id="p4" aria-labelledby="s4"><h3>Hand it to your team</h3><p class="do">Teach a second person, then add a job such as social posts.</p><div class="get"><b>You finish with</b><p>A weekly routine that runs without you</p></div></div>
+</div></div></section>
 
-<section id="jobs"><div class="in side"><h2>What it helps you do</h2><ul class="cards">
-<li><svg class="ic" aria-hidden="true"><use href="#hand-coins"/></svg><h3>Win grants</h3><p>Find ones that fit and draft them.</p></li>
-<li><svg class="ic" aria-hidden="true"><use href="#file-check"/></svg><h3>Answer RFPs</h3><p>See what’s required and what’s missing.</p></li>
-<li><svg class="ic" aria-hidden="true"><use href="#list-checks"/></svg><h3>Deliver the work</h3><p>Turn agreements into dated tasks.</p></li>
-<li><svg class="ic" aria-hidden="true"><use href="#calendar-days"/></svg><h3>Plan your week</h3><p>Know who you’re meeting and what you owe.</p></li>
-<li><svg class="ic" aria-hidden="true"><use href="#megaphone"/></svg><h3>Plan your posts</h3><p>Get ideas from your own work.</p></li>
-<li><svg class="ic" aria-hidden="true"><use href="#clock"/></svg><h3>Get payroll ready</h3><p>Catch missing or doubled hours.</p></li>
-</ul></div></section>
-
-<section><div class="in side"><h2>You stay in control</h2><ul class="cards">
-<li><svg class="ic" aria-hidden="true"><use href="#laptop"/></svg><h3>Your records stay with you</h3><p>They’re kept on your computer. What your assistant looks up goes to the AI provider you choose.</p></li>
-<li><svg class="ic" aria-hidden="true"><use href="#file-search"/></svg><h3>Every answer can be checked</h3><p>It names the email or document behind each fact.</p></li>
-<li><svg class="ic" aria-hidden="true"><use href="#user-check"/></svg><h3>A person always decides</h3><p>It can’t send, post, sign, submit or pay.</p></li>
-</ul></div></section>
+<section id="jobs"><div class="in grid"><div class="half"><h2>What it helps you do</h2><div class="rows"><details name="jobs" open><summary><svg class="ic" aria-hidden="true"><use href="#hand-coins"/></svg>Win grants</summary><p>Find federal grants that fit, then draft from your own results.</p></details>
+<details name="jobs"><summary><svg class="ic" aria-hidden="true"><use href="#file-check"/></svg>Answer RFPs</summary><p>See what each one requires and what you’re missing.</p></details>
+<details name="jobs"><summary><svg class="ic" aria-hidden="true"><use href="#list-checks"/></svg>Deliver the work</summary><p>Turn an agreement into tasks with owners and dates.</p></details>
+<details name="jobs"><summary><svg class="ic" aria-hidden="true"><use href="#calendar-days"/></svg>Plan your week</summary><p>Know who you’re meeting and what you owe them.</p></details>
+<details name="jobs"><summary><svg class="ic" aria-hidden="true"><use href="#megaphone"/></svg>Plan your posts</summary><p>See what drew people in, and get ideas from your own work.</p></details>
+<details name="jobs"><summary><svg class="ic" aria-hidden="true"><use href="#clock"/></svg>Get payroll ready</summary><p>Catch missing or doubled hours before you run it.</p></details>
+</div></div>
+<div class="half"><h2>You stay in control</h2><div class="rows"><details name="control" open><summary><svg class="ic" aria-hidden="true"><use href="#laptop"/></svg>Your records stay with you</summary><p>They’re kept on your computer. What your assistant looks up goes to the AI provider you choose.</p></details>
+<details name="control"><summary><svg class="ic" aria-hidden="true"><use href="#file-search"/></svg>Every answer can be checked</summary><p>It names the email or document behind each fact.</p></details>
+<details name="control"><summary><svg class="ic" aria-hidden="true"><use href="#user-check"/></svg>A person always decides</summary><p>It can’t send, post, sign, submit or pay.</p></details>
+</div></div></div></section>
 
 <section class="end" id="get"><div class="in grid"><h2>Free to use, change and share</h2><div class="a"><p>MyJumpStart is open source under the Apache 2.0 license. It runs on your own computer and is built for Claude and other assistants that support MCP, a standard way to connect AI to other tools. The code, the 30-day guide and a sample organization will all be on GitHub.</p></div><div class="b"><h3>Tell us you’re using it</h3><p>Leave your email to hear about updates. We’re also looking for five teams with a grant or contract deadline coming up to join a pilot.</p></div>
 <small>Draft for review. The GitHub link, email sign-up and contact details still need to be added.</small></div></section>
@@ -137,11 +145,13 @@ section{padding-top:120px}
 ["chart-no-axes-column","Facebook, Dec 17","One box of produce","177 responses from 1,890 views."]]}];
 const tabs=document.querySelector(".qs"),sheet=document.getElementById("sheet");
 tabs.innerHTML=data.map((d,i)=>`<button role="tab" id="q${i}" aria-controls="sheet">${d.q}</button>`).join("");
-const all=[...tabs.children];
-const show=n=>{all.forEach((b,i)=>{b.setAttribute("aria-selected",i===n);b.tabIndex=i===n?0:-1});sheet.setAttribute("aria-labelledby","q"+n);
-sheet.firstElementChild.textContent=data[n].a;
-sheet.lastElementChild.innerHTML=data[n].s.map(([i,w,h,x])=>`<li><span><svg class="ic" aria-hidden="true"><use href="#${i}"/></svg>${w}</span><div><b>${h}</b>${x}</div></li>`).join("")};
-all.forEach((b,i)=>{b.addEventListener("click",()=>show(i));b.addEventListener("keydown",e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();const n=(i+d+all.length)%all.length;show(n);all[n].focus()}})});
-show(0)}
+const useTabs=(list,show)=>{const all=[...list.children];
+const pick=n=>{all.forEach((b,i)=>{b.setAttribute("aria-selected",i===n);b.tabIndex=i===n?0:-1});show(n)};
+all.forEach((b,i)=>{b.addEventListener("click",()=>pick(i));b.addEventListener("keydown",e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();const n=(i+d+all.length)%all.length;pick(n);all[n].focus()}})});pick(0)};
+useTabs(tabs,n=>{sheet.setAttribute("aria-labelledby","q"+n);sheet.firstElementChild.textContent=data[n].a;
+sheet.lastElementChild.innerHTML=data[n].s.map(([i,w,h,x])=>`<li><span><svg class="ic" aria-hidden="true"><use href="#${i}"/></svg>${w}</span><div><b>${h}</b>${x}</div></li>`).join("")});
+const cells=document.querySelectorAll(".cells i"),steps=document.querySelectorAll(".step");
+useTabs(document.querySelector(".tabs"),n=>{cells.forEach(c=>c.classList.toggle("on",+c.dataset.s===n));steps.forEach((p,i)=>p.hidden=i!==n)});
+cells.forEach(c=>c.addEventListener("click",()=>document.getElementById("s"+c.dataset.s).click()))}
 </script>
 </body></html>
