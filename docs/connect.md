@@ -2,7 +2,7 @@
 
 Both connections are read-only. You choose what is copied. Copies go into your workspace as ordinary files, and sign-in tokens go in `~/.config/jumpstart`, readable only by your user account.
 
-Run these commands from the Jumpstart folder. Replace the workspace path with yours.
+Run these commands from the Jumpstart Commons folder. Replace the workspace path with yours.
 
 ## Connect Slack
 
@@ -36,7 +36,7 @@ uv run jumpstart --workspace ~/jumpstart-workspace connect google --client ~/Dow
   --mail-label Work --calendar primary --drive-folder FOLDER_ID --rfp-folder FOLDER_ID
 ```
 
-A folder's id is the last part of its web address. Only the permissions your choices need are requested. Mail attachments aren't copied. Drive permission covers every file you can open, because Google has no read-only permission for one folder, but Jumpstart reads only the folders you name.
+A folder's id is the last part of its web address. Only the permissions your choices need are requested. Mail attachments aren't copied. Drive permission covers every file you can open, because Google has no read-only permission for one folder, but Jumpstart Commons reads only the folders you name.
 
 With a personal Gmail account the user type can only be External. While that project is in testing, Google ends the sign-in after 7 days, so you'd need to connect again each week.
 

@@ -1,6 +1,6 @@
 ---
 name: onboard
-description: Set up Jumpstart for an organization, add its mail, calendar and document exports, and check the first import. Use on first use, when status shows something missing, or when someone asks how to get started.
+description: Set up Jumpstart Commons for an organization, add its mail, calendar and document exports, and check the first import. Use on first use, when status shows something missing, or when someone asks how to get started.
 ---
 
 # Onboard an organization

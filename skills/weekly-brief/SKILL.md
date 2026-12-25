@@ -1,6 +1,6 @@
 ---
 name: weekly-brief
-description: Prepare a one-page brief of the week's meetings, deadlines and emails that need a reply, using the Jumpstart graph. Use for "what's on this week", "prepare me for Monday", or before a particular meeting.
+description: Prepare a one-page brief of the week's meetings, deadlines and emails that need a reply, using the Jumpstart Commons graph. Use for "what's on this week", "prepare me for Monday", or before a particular meeting.
 ---
 
 # Weekly brief

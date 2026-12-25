@@ -1,6 +1,6 @@
-# Jumpstart
+# Jumpstart Commons
 
-Jumpstart gives a small business or nonprofit a private map of its own work: who people are, what was promised, what's due, and which document proves it. An AI assistant uses that map through an MCP server and a set of skills. It's free and open source.
+Jumpstart Commons gives a small business or nonprofit a private map of its own work: who people are, what was promised, what's due, and which document proves it. An AI assistant uses that map through an MCP server and a set of skills. It's free and open source.
 
 This is version 0.3, a working MVP. It reads exported files, and it can keep read-only copies from Slack and Google Workspace up to date. The connections have been tested against simulated services, not yet a live account.
 
