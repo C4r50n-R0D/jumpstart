@@ -108,6 +108,7 @@ The full [privacy policy](PRIVACY.md) says what is read, where it goes and how t
 - No tool sends, submits, posts or pays anything. Slack and Google access is read-only.
 - `find_grants` sends your search words and applicant type to Grants.gov, and nothing else.
 - `find_rfps` copies public bid lists to your computer and searches them there, so your words aren't sent anywhere.
+- These are all the outside addresses it uses: `api.grants.gov` for grants. `s3.amazonaws.com` (SAM.gov's daily file), `data.delaware.gov`, `data.montgomerycountymd.gov`, `data.lacity.org`, `data.sf.gov` and `data.cityofnewyork.us` for bids. `slack.com` and Google's sign-in, Gmail, Calendar and Drive addresses, only if you connect them. PyPI for Python packages.
 - Sign-in tokens are kept outside the workspace: in the Claude app's secure settings, or in `~/.config/jumpstart` in files only your user account can read.
 - Timesheets are read when you ask and never copied into the graph.
 - Mail and documents can contain text written to mislead an assistant. The server labels them as information, but keep approvals on for any other tool that can send or pay.
