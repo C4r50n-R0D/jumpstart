@@ -5,6 +5,8 @@ description: Find grants, judge whether they fit, and write the application, bud
 
 # Grant writing
 
+This needs MyJumpStart's own tools, such as `status`. If they aren't available, say so instead of guessing: they run on the person's computer, in the Claude desktop extension, Claude Code or a Cowork task on that computer, not in a web or phone chat. The plugin also needs uv installed.
+
 Funders check claims. Use only numbers, results and partners that a source shows. Mark a gap as `[NEEDED: what, from whom, by when]`. Never invent need statistics, quotes, letters or outcomes.
 
 ## Find

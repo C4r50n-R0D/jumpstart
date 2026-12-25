@@ -5,6 +5,8 @@ description: Connect MyJumpStart to Slack or Google Workspace (Gmail, Calendar, 
 
 # Connect Slack or Google
 
+This needs MyJumpStart's own tools, such as `status`. If they aren't available, say so instead of guessing: they run on the person's computer, in the Claude desktop extension, Claude Code or a Cowork task on that computer, not in a web or phone chat. The plugin also needs uv installed.
+
 Call `guide` with `connect-sources` for the setup steps on Slack's and Google's sites.
 
 1. Ask which source first, and which channels, labels, calendars or folders. Start small. Leave out HR, health, legal and client case channels and folders.

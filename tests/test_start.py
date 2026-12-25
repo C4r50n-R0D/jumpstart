@@ -105,6 +105,8 @@ def test_installer_settings_can_be_blank(tmp_path, monkeypatch):
     documents.mkdir()
     monkeypatch.setenv("JUMPSTART_WORKSPACE", str(documents))
     assert workspace_from(None) == documents.resolve()
+    (documents / start.DROP).mkdir()
+    assert workspace_from(None) == documents.resolve()
     (documents / "taxes.pdf").touch()
     assert workspace_from(None) == documents.resolve() / "MyJumpStart"
 
@@ -143,6 +145,19 @@ async def test_every_guide_can_be_read_and_the_installer_lists_every_tool(call):
     assert manifest["version"] == plugin["version"] and f'version = "{plugin["version"]}"' in (ROOT / "pyproject.toml").read_text()
 
 
+async def test_every_tool_has_a_title_and_says_what_it_may_change(call):
+    for tool in (await call.client.list_tools()).tools:
+        notes = tool.annotations
+        assert notes.title and None not in (notes.read_only_hint, notes.destructive_hint, notes.open_world_hint), tool.name
+
+
+def test_the_plugin_starts_with_no_settings_filled_in():
+    """Cowork skips a server whose settings have no default, and the directory refuses uv without a locked install."""
+    plugin = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())
+    assert all("default" in option for option in plugin["userConfig"].values())
+    assert "--locked" in plugin["mcpServers"]["jumpstart"]["args"]
+
+
 async def test_open_folder_makes_and_opens_it(call, home, monkeypatch):
     opened = []
     monkeypatch.setattr(start.sys, "platform", "darwin")
@@ -150,12 +165,3 @@ async def test_open_folder_makes_and_opens_it(call, home, monkeypatch):
     await call("open_folder")
     assert opened == [["open", str(home / start.DROP)]] and (home / start.DROP).is_dir()
 
-
-def test_the_download_matches_the_code():
-    with zipfile.ZipFile(ROOT / "download" / "MyJumpStart.mcpb") as bundle:
-        inside = {n: bundle.read(n) for n in bundle.namelist() if n.startswith(("src/", "skills/", "sample/"))
-                  or n in ("manifest.json", "pyproject.toml", "uv.lock", "docs/connect.md", "docs/accelerator.md")}
-    here = {p.relative_to(ROOT).as_posix() for folder in ("src", "skills") for p in (ROOT / folder).rglob("*")
-            if p.is_file() and "__pycache__" not in p.parts}
-    assert here <= set(inside)
-    assert not [n for n, data in inside.items() if (ROOT / n).read_bytes() != data], "Rebuild it. See the README."

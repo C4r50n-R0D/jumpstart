@@ -1,8 +1,14 @@
 {
-  "name": "jumpstart",
+  "name": "myjumpstart",
   "description": "The MyJumpStart toolkit for small businesses and nonprofits",
-  "owner": { "name": "The MyJumpStart contributors" },
+  "owner": {
+    "name": "The MyJumpStart contributors"
+  },
   "plugins": [
-    { "name": "jumpstart-kit", "source": "./", "description": "A private business graph with skills for everyday operations" }
+    {
+      "name": "myjumpstart",
+      "source": "./",
+      "description": "Prepares your week, answers RFPs, writes grants, plans posts and checks payroll hours for a small business or nonprofit, from its own mail, calendar, contacts and documents. Records are kept on your computer."
+    }
   ]
 }

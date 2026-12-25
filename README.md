@@ -8,7 +8,7 @@ MyJumpStart gives a small business or nonprofit a private map of its own work: w
 
 You need the [Claude desktop app](https://claude.com/download) for Mac or Windows. You don't need a terminal.
 
-1. **Download** [MyJumpStart.mcpb](../../raw/main/download/MyJumpStart.mcpb).
+1. **Download** [MyJumpStart.mcpb](../../raw/download/MyJumpStart.mcpb).
 2. **Double-click it** and choose Install. Leave the settings blank for now. Claude warns that file installs aren't checked by Anthropic, so install only a copy you got from here.
 3. **Start a new chat and say:** "Help me get started with MyJumpStart."
 
@@ -25,7 +25,22 @@ Things to ask the practice organization:
 - "How are we connected to Green Valley Farms?"
 - "Are timesheets ready for December 21 to January 3?"
 
-This is version 0.4, a working MVP. The Slack and Google connections have been tested against simulated services, not yet a live account.
+This is version 0.5, a working MVP. The Slack and Google connections have been tested against simulated services, not yet a live account.
+
+## Use it as a Claude plugin
+
+The plugin adds the eight skills to the same tools. It works in Claude Code, and in Cowork tasks that run on your own computer. You need [uv](https://docs.astral.sh/uv/getting-started/installation/) installed first, which the desktop installer above doesn't ask for. In web and phone chats only the skills load, so use the desktop installer for ordinary chats.
+
+In Claude Code:
+
+```
+/plugin marketplace add C4r50n-R0D/jumpstart
+/plugin install myjumpstart@myjumpstart
+```
+
+Every setting is optional. Then say "Help me get started with MyJumpStart." Cowork can't ask for a Slack token or Google file, so connect those from Claude Code or the desktop installer.
+
+**What it runs:** a small Python program on your computer, started with `uv`, which downloads the exact packages listed in `uv.lock`. It has no hooks and changes no Claude settings.
 
 ## Start with your organization
 
@@ -72,6 +87,8 @@ To connect Slack, Gmail, Google Calendar or Google Drive instead of exporting, s
 
 ## Privacy
 
+The full [privacy policy](PRIVACY.md) says what is read, where it goes and how to delete it.
+
 - The graph is one SQLite file, `.jumpstart/graph.db`, in your workspace. It isn't encrypted, so keep the workspace on an encrypted disk.
 - Passages the assistant looks up go to whichever AI provider you use.
 - No tool sends, submits, posts or pays anything. Slack and Google access is read-only.
@@ -79,6 +96,13 @@ To connect Slack, Gmail, Google Calendar or Google Drive instead of exporting, s
 - Sign-in tokens are kept outside the workspace: in the Claude app's secure settings, or in `~/.config/jumpstart` in files only your user account can read.
 - Timesheets are read when you ask and never copied into the graph.
 - Mail and documents can contain text written to mislead an assistant. The server labels them as information, but keep approvals on for any other tool that can send or pay.
+
+## If something goes wrong
+
+- **Claude doesn't see MyJumpStart:** in the desktop app, check it's on under Settings, Extensions. For the plugin, check that `uv --version` works in a terminal, then restart Claude.
+- **The first start is slow or fails:** it needs the internet to download Python packages. Try again once you're online.
+- **An answer is wrong or missing:** say "Update my records", then ask what it couldn't read.
+- **Anything else:** [open an issue](../../issues) without private records in it.
 
 ## Known limits
 
@@ -92,13 +116,7 @@ To connect Slack, Gmail, Google Calendar or Google Drive instead of exporting, s
 
 ## For developers
 
-You need [uv](https://docs.astral.sh/uv/). To try the sample from this folder in Claude Code, with the skills installed:
-
-```
-uv run jumpstart --workspace sample/riverbend sync
-claude plugin marketplace add ./
-claude plugin install jumpstart-kit@jumpstart --config workspace="$PWD/sample/riverbend"
-```
+You need [uv](https://docs.astral.sh/uv/).
 
 To start your own from a terminal:
 
@@ -112,7 +130,7 @@ Any other MCP client that starts local servers can run:
 uv run --project /path/to/jumpstart jumpstart --workspace /path/to/workspace serve
 ```
 
-Run the tests with `uv run pytest`. After changing anything the installer includes, rebuild it with `npx @anthropic-ai/mcpb pack . download/MyJumpStart.mcpb`. A test fails if it's out of date.
+Run the tests with `uv run pytest`. Each push to `main` rebuilds the installer and replaces the copy on the `download` branch.
 
 ## Contributing and license
 

@@ -1,0 +1,23 @@
+name: Installer
+# Builds the desktop installer and keeps it on the "download" branch, so the plugin folder holds readable source only.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: installer
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run --locked pytest -q
+      - run: npx --yes @anthropic-ai/mcpb@2.1.2 pack . "$RUNNER_TEMP/MyJumpStart.mcpb"
+      - name: Replace the download
+        run: |
+          git switch --orphan download
+          mv "$RUNNER_TEMP/MyJumpStart.mcpb" .
+          git add MyJumpStart.mcpb
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Installer built from $GITHUB_SHA"
+          git push --force origin download

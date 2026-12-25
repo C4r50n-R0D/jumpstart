@@ -48,7 +48,7 @@ def tidy(picked: Path) -> Path:
     """Use a subfolder when the person picked a folder that already holds other things, such as Documents."""
     if (picked / "profile.json").exists() or not picked.is_dir():
         return picked
-    busy = any(not item.name.startswith(".") for item in picked.iterdir())
+    busy = any(not item.name.startswith(".") and item.name != DROP for item in picked.iterdir())
     return picked / "MyJumpStart" if busy else picked
 
 

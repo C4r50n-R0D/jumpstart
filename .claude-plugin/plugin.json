@@ -1,8 +1,8 @@
 {
-  "name": "jumpstart-kit",
+  "name": "myjumpstart",
   "displayName": "MyJumpStart",
-  "version": "0.4.0",
-  "description": "Links a small organization's mail, Slack, calendar, contacts and documents into one private graph, with skills for grants, RFPs, new engagements, social media, weekly briefs and payroll checks",
+  "version": "0.5.0",
+  "description": "Prepares your week, answers RFPs, writes grants, plans posts and checks payroll hours for a small business or nonprofit, from its own mail, calendar, contacts and documents. Records are kept on your computer.",
   "author": {
     "name": "The MyJumpStart contributors"
   },
@@ -17,9 +17,22 @@
   "userConfig": {
     "workspace": {
       "type": "directory",
-      "title": "Workspace folder",
-      "description": "The folder that holds your mail, calendar and document exports. The sample is in sample/riverbend.",
-      "required": true
+      "title": "Where to keep your records",
+      "description": "A folder on this computer. Keep the default unless you want another.",
+      "default": "~/MyJumpStart"
+    },
+    "slack_token": {
+      "type": "string",
+      "title": "Slack bot token",
+      "description": "Optional. Leave blank until you connect Slack.",
+      "sensitive": true,
+      "default": ""
+    },
+    "google_client": {
+      "type": "string",
+      "title": "Path to your Google client file",
+      "description": "Optional. Leave blank until you connect Google.",
+      "default": ""
     }
   },
   "mcpServers": {
@@ -27,6 +40,7 @@
       "command": "uv",
       "args": [
         "run",
+        "--locked",
         "--quiet",
         "--no-dev",
         "--project",
@@ -36,8 +50,28 @@
       ],
       "env": {
         "JUMPSTART_WORKSPACE": "${user_config.workspace}",
+        "JUMPSTART_SLACK_TOKEN": "${user_config.slack_token}",
+        "JUMPSTART_GOOGLE_CLIENT": "${user_config.google_client}",
         "UV_PROJECT_ENVIRONMENT": "${CLAUDE_PLUGIN_DATA}/venv"
       }
     }
+  },
+  "homepage": "https://github.com/C4r50n-R0D/jumpstart",
+  "repository": "https://github.com/C4r50n-R0D/jumpstart",
+  "icon": "./icon.png",
+  "documentationUrl": "https://github.com/C4r50n-R0D/jumpstart#readme",
+  "supportUrl": "https://github.com/C4r50n-R0D/jumpstart/issues",
+  "privacyPolicyUrl": "https://github.com/C4r50n-R0D/jumpstart/blob/main/PRIVACY.md",
+  "network": {
+    "hosts": [
+      "api.grants.gov",
+      "slack.com",
+      "accounts.google.com",
+      "oauth2.googleapis.com",
+      "gmail.googleapis.com",
+      "www.googleapis.com",
+      "pypi.org",
+      "files.pythonhosted.org"
+    ]
   }
 }

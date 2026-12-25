@@ -5,6 +5,8 @@ description: Decide whether to bid on an RFP or grant call, then build a complia
 
 # Respond to an RFP or grant call
 
+This needs MyJumpStart's own tools, such as `status`. If they aren't available, say so instead of guessing: they run on the person's computer, in the Claude desktop extension, Claude Code or a Cowork task on that computer, not in a web or phone chat. The plugin also needs uv installed.
+
 Never claim experience, numbers, certifications or partners that a source doesn't show. A visible gap is useful. An invented answer can cost the award or breach the contract.
 
 ## 1. Read it

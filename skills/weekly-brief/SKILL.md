@@ -5,6 +5,8 @@ description: Prepare a one-page brief of the week's meetings, deadlines and emai
 
 # Weekly brief
 
+This needs MyJumpStart's own tools, such as `status`. If they aren't available, say so instead of guessing: they run on the person's computer, in the Claude desktop extension, Claude Code or a Cowork task on that computer, not in a web or phone chat. The plugin also needs uv installed.
+
 1. Call `status`. If the last sync is more than two days old, call `sync` and say so. A sync refreshes Slack and Google if they are connected. Other sources are exports, so if those are old, say how old.
 2. Call `weekly_brief` with the start date.
 3. For each meeting with outside guests, open the two or three background items that matter with `about` or `search`. Find the last thing each side asked for or promised.

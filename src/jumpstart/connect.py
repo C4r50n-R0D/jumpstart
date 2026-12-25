@@ -228,8 +228,8 @@ def connect_slack(workspace: Path, channels: list[str], days: int, private: bool
     try:
         load_secret(workspace, "slack")
     except ConnectionProblem:
-        raise ConnectionProblem("There is no Slack token yet. In the Claude app, open Settings, Extensions, MyJumpStart "
-                                "and paste it under Slack bot token, not in chat.") from None
+        raise ConnectionProblem("There is no Slack token yet. Open MyJumpStart's settings in Claude and "
+                                "paste it under Slack bot token, not in chat.") from None
     team = Slack(workspace).call("auth.test").get("team", "")
     save_settings(workspace, "slack", {"channels": chosen, "days": days, "private": private})
     return team
@@ -269,8 +269,8 @@ def connect_google(workspace: Path, client: Path | None, chosen: dict) -> None:
         raise ConnectionProblem("Choose at least one mail label, calendar or Drive folder.")
     client = client or Path(setting("JUMPSTART_GOOGLE_CLIENT") or "missing")
     if not client.is_file():
-        raise ConnectionProblem("There is no Google client file yet. In the Claude app, open Settings, Extensions, "
-                                "MyJumpStart and choose it under Google client file. The connect-sources guide says how to get one.")
+        raise ConnectionProblem("There is no Google client file yet. Open MyJumpStart's settings in "
+                                "Claude and add it under Google client file. The connect-sources guide says how to get one.")
     google_sign_in(workspace, client, chosen)
     save_settings(workspace, "google", chosen)
 

@@ -5,6 +5,8 @@ description: Set up MyJumpStart for an organization, try the sample, add files, 
 
 # Get someone started
 
+This needs MyJumpStart's own tools, such as `status`. If they aren't available, say so instead of guessing: they run on the person's computer, in the Claude desktop extension, Claude Code or a Cowork task on that computer, not in a web or phone chat. The plugin also needs uv installed.
+
 Goal: within one sitting, the person asks a real question about their organization and gets a sourced answer. Assume they have never used a terminal. Do every step in the chat, one question at a time, and don't mention tool names.
 
 1. Call `status`. If setup is needed, offer two choices: try it with a made-up food pantry first (about a minute), or start with their own organization.

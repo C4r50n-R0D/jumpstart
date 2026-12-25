@@ -5,6 +5,8 @@ description: Review how social media posts did, suggest post ideas from the orga
 
 # Social media
 
+This needs MyJumpStart's own tools, such as `status`. If they aren't available, say so instead of guessing: they run on the person's computer, in the Claude desktop extension, Claude Code or a Cowork task on that computer, not in a web or phone chat. The plugin also needs uv installed.
+
 ## See how posts did
 
 1. Results come from CSV exports in `social/`. If they're missing or old, ask the person to export them from Meta Business Suite, LinkedIn page analytics or their scheduling tool.
