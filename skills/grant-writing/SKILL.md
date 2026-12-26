@@ -12,7 +12,7 @@ Funders check claims. Use only numbers, results and partners that a source shows
 ## Find
 
 1. Agree on the program, the amount and when the money is needed.
-2. This step needs web search. If it's off, say so and point to Grants.gov for federal grants, the state's grants page, and the local community foundation.
+2. This step needs web search. If it's off, say so and point to the federal government's official Grants portal, the state's grants page, and the local community foundation.
 3. Search in two or three wordings. Open each announcement and read who can apply and the deadline on the funder's own page. Matching words don't make a fit.
 4. Show a short list: funder, amount, deadline, fit, main obstacle, link. Say where you looked, and say plainly if nothing fits.
 5. Ask whether anyone on the staff or board already knows the funder.
@@ -48,6 +48,6 @@ Put the source in brackets after every factual claim, and remove the brackets in
 
 ## Check, then after the award
 
-Match every requirement and question to the place that answers it. Check word limits, attachments, registrations and the time zone of the deadline. Federal applicants need an active SAM.gov registration, which can take weeks, so raise it first. The person signs and submits.
+Match every requirement and question to the place that answers it. Check word limits, attachments, registrations and the time zone of the deadline. Federal applicants need an active registration in SAM, the federal System for Award Management, which can take weeks, so raise it first. The person signs and submits.
 
 If it's won, use `start-engagement` and list every report with its date. For reports, compare promised results with actual ones and explain shortfalls plainly. If it's lost, draft a thank-you and a request for reviewer comments.

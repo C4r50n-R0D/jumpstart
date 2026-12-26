@@ -38,7 +38,7 @@ Nothing runs on your computer. The plugin has no program, server, hook or script
 - When you ask it to find grants or open bids, Claude uses its own web search if that's turned on, so your search words go to that search.
 - The skills only write drafts. They tell Claude not to send, submit, post or pay, and you do those steps yourself.
 
-Leave out health, legal, personnel and client case files, bank details and Social Security numbers. The [privacy policy](PRIVACY.md) has more.
+Leave out health, legal, personnel and client case files, bank details and Social Security numbers. The privacy policy, linked from this plugin's listing, has more.
 
 ## Limits
 
@@ -46,8 +46,8 @@ Leave out health, legal, personnel and client case files, bank details and Socia
 - Finding bids and grants depends on web search, so it can miss some. It says where it looked.
 - Claude can make mistakes. Check requirements, dates and sums against the original before you sign or submit.
 
-A separate, fuller version keeps records on your computer. It is described on the [project's website](https://c4r50n-r0d.github.io/jumpstart/). It isn't part of this plugin, and Anthropic hasn't reviewed it.
+A separate, fuller version keeps records on your computer. It is described on the project's website, which is the homepage link on this plugin's listing. It isn't part of this plugin, and Anthropic hasn't reviewed it.
 
 ## Help and license
 
-[Open an issue](https://github.com/C4r50n-R0D/jumpstart/issues) without private records in it. Report security problems the way [SECURITY.md](SECURITY.md) describes. Licensed under the [Apache License 2.0](LICENSE).
+Open an issue on the project's GitHub page, the support link on this plugin's listing, without private records in it. For security problems, follow the security policy there instead. Licensed under the Apache License 2.0.

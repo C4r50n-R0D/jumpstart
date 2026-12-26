@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated December 25, 2026. This covers the MyJumpStart skills plugin in Claude's directory. The separate version that runs on your computer has [its own policy](https://github.com/C4r50n-R0D/jumpstart/blob/main/PRIVACY.md).
+Last updated December 26, 2026. This covers the MyJumpStart skills plugin in Claude's directory. The separate version that runs on your computer has its own policy, kept with its code.
 
 **The short version:** the plugin is written instructions for Claude. The people who make it receive none of your data. There are no accounts, analytics or tracking.
 
@@ -26,4 +26,4 @@ MyJumpStart is for organizations. It isn't intended for anyone under 18.
 
 ## Questions
 
-Open an issue on [the project's GitHub page](https://github.com/C4r50n-R0D/jumpstart/issues), without including private records. Changes to this policy are recorded in the project's history.
+Open an issue on the project's GitHub page, which is the support link on this plugin's listing, without including private records. Changes to this policy are recorded in the project's history.

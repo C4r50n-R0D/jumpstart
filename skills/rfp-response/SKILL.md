@@ -14,11 +14,11 @@ Never claim experience, numbers, certifications or partners that a source doesn'
 Skip this if they already have the document. It needs web search. If it's off, say so and give the places below to look.
 
 1. Ask once for the state, county and kind of work. Search with plain words a buyer would use, in two or three wordings.
-2. Look at the official sources: SAM.gov for federal, the state's own procurement site, and the purchasing page of the county, city and nearby counties. Prefer a government page over a bid service that copies it.
+2. Look at the official sources: contract opportunities in SAM, the federal System for Award Management; the state's own procurement site; and the purchasing page of the county, city and nearby counties. Prefer a government page over a bid service that copies it.
 3. Open each promising notice and read the deadline on the official page. Drop it if it's closed, or if the place, set-aside or work clearly doesn't fit.
 4. Reply with at most five: buyer, level, deadline, why it may fit, what could rule it out, and the link. Then say where you looked and what you couldn't open. Web search misses many notices, so never call a place covered. Say plainly if nothing fits.
 
-Federal contracts need a SAM.gov registration, which is free and can take weeks. Many other governments need a vendor registration too.
+Federal contracts need a SAM registration, which is free and can take weeks. Many other governments need a vendor registration too.
 
 ## 1. Read it
 
