@@ -6,11 +6,24 @@
 
 MyJumpStart gives a small business or nonprofit a private map of its own work: who people are, what was promised, what's due, and which document proves it. An AI assistant uses that map through an MCP server and a set of skills. It's free and open source. See it on the [website](https://c4r50n-r0d.github.io/jumpstart/).
 
+## Two versions
+
+Both are free. The [website](https://c4r50n-r0d.github.io/jumpstart/#versions) compares them job by job.
+
+| | Skills version | Full version |
+| --- | --- | --- |
+| Best for | One job at a time, from files you attach | Running your organization week to week |
+| Works in | Claude on the web, your phone or your computer | The Claude desktop app on Mac or Windows |
+| Keeps records | No | Yes, on your computer |
+| Support email | Coming in an update | Sorts the inbox, drafts replies and tracks what's open |
+| How to get it | In Claude, open [Plugins](https://claude.ai/customize/plugins), choose Discover and search for MyJumpStart. Needs a paid Claude plan | Follow the steps below |
+| Code | [`directory` branch](https://github.com/C4r50n-R0D/jumpstart/tree/directory#readme) | This page |
+
+The skills version is listed in Claude's plugin directory. The rest of this page is about the full version.
+
 ## Get started
 
 You need the [Claude desktop app](https://claude.com/download) for Mac or Windows. You don't need a terminal.
-
-Want something lighter? The [skills version](https://github.com/C4r50n-R0D/jumpstart/tree/directory#readme) is in Claude's plugin directory: open [Plugins](https://claude.ai/customize/plugins), choose Discover and search for MyJumpStart. It needs a paid Claude plan, runs no program on your computer and works from files you attach.
 
 1. **Download** [MyJumpStart.mcpb](../../releases/latest/download/MyJumpStart.mcpb).
 2. **Double-click it** and choose Install. Leave the settings blank for now. Claude warns that file installs aren't checked by Anthropic, so install only a copy you got from here.
