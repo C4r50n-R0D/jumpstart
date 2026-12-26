@@ -14,6 +14,7 @@ Goal: in one sitting, the person gets one useful result from their own files. As
 | Decide on or answer an RFP, RFI or bid | The request, plus a past proposal, capability statement or annual report |
 | Apply for a grant or check its budget | The announcement, plus a past application, annual report or budget |
 | Prepare the week | A calendar export (.ics), or a calendar connected to Claude |
+| Answer support email | The messages, or a mail service connected to Claude, plus any standard answers |
 | Start work they've won | The signed agreement or proposal |
 | Review or plan social posts | An export of results from Meta Business Suite, LinkedIn or a scheduling tool |
 | Check hours before payroll | Timesheets with name, date and hours |

@@ -1,6 +1,6 @@
 # MyJumpStart
 
-MyJumpStart teaches Claude how to do the office work a small business or nonprofit rarely has time for: answering RFPs, writing grants, preparing the week, planning posts, starting new work and checking hours before payroll. It's free and open source.
+MyJumpStart teaches Claude how to do the office work a small business or nonprofit rarely has time for: answering RFPs, writing grants, preparing the week, answering support email, planning posts, starting new work and checking hours before payroll. It's free and open source.
 
 It is a set of written instructions, called skills. You attach your files in a chat, and Claude follows the skill, shows which file each fact came from, and marks what's missing instead of making it up.
 
@@ -12,6 +12,7 @@ Start a chat and say "Help me get started with MyJumpStart." Or attach a file an
 - "Answer this RFI for us." with the RFI and a description of your work
 - "Does this budget meet the grant's rules?" with the grant announcement and your budget
 - "Prepare my week." with a calendar export, or with your calendar connected to Claude
+- "Which of these support emails should we answer first?" with your mail connected to Claude, or the messages pasted in
 - "How did our posts do, and what should we post next month?" with an export of your results
 - "Are these timesheets ready for payroll?" with the timesheets
 
@@ -23,6 +24,7 @@ Start a chat and say "Help me get started with MyJumpStart." Or attach a file an
 | `rfp-response` | Go or no-go, a list of requirements with your evidence, and a draft. Short answers for RFIs |
 | `grant-writing` | Judges fit, writes the application, checks the budget and plans reports |
 | `weekly-brief` | One page of meetings, deadlines and replies owed |
+| `support-inbox` | Sorts support email by urgency and drafts replies for you to send |
 | `start-engagement` | Turns a win into a plan with owners and dates |
 | `social-media` | Reviews results, suggests posts from your own facts, plans a calendar |
 | `payroll-prep` | Finds timesheet problems before payroll. It never runs payroll |
