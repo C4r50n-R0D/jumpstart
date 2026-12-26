@@ -173,4 +173,4 @@ Run the tests with `uv run pytest`. Each push to `main` rebuilds the newest inst
 
 Reports, skills and code are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md) for private reports.
 
-Licensed under the [Apache License 2.0](LICENSE).
+Licensed under the [Apache License 2.0](LICENSE). The icons and background art on the website have their own terms, listed in [NOTICE](NOTICE).

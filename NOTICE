@@ -1,6 +1,13 @@
 MyJumpStart
 Copyright 2026 The MyJumpStart contributors
 
+Three background images on the homepage (docs/images/panel-example.webp,
+panel-control.webp and panel-start.webp) are made from halftone textures by
+GraphicBurger (https://graphicburger.com). They are not covered by this
+project's Apache 2.0 license. GraphicBurger allows its resources to be modified
+and used in websites, but not redistributed as they are, so don't extract or
+reuse these images on their own. Get the textures from GraphicBurger instead.
+
 The homepage uses icons from Lucide (https://lucide.dev), under this license:
 
 ISC License
