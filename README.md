@@ -10,6 +10,8 @@ MyJumpStart gives a small business or nonprofit a private map of its own work: w
 
 You need the [Claude desktop app](https://claude.com/download) for Mac or Windows. You don't need a terminal.
 
+Want something lighter? The [skills version](https://github.com/C4r50n-R0D/jumpstart/tree/directory#readme) is in Claude's plugin directory: open [Plugins](https://claude.ai/customize/plugins), choose Discover and search for MyJumpStart. It needs a paid Claude plan, runs no program on your computer and works from files you attach.
+
 1. **Download** [MyJumpStart.mcpb](../../releases/latest/download/MyJumpStart.mcpb).
 2. **Double-click it** and choose Install. Leave the settings blank for now. Claude warns that file installs aren't checked by Anthropic, so install only a copy you got from here.
 3. **Start a new chat and say:** "Help me get started with MyJumpStart."
