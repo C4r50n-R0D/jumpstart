@@ -15,7 +15,7 @@ Both are free. The [website](https://c4r50n-r0d.github.io/jumpstart/#versions) c
 | Best for | One job at a time, from files you attach | Running your organization week to week |
 | Works in | Claude on the web, your phone or your computer | The Claude desktop app on Mac or Windows |
 | Keeps records | No | Yes, on your computer |
-| Support email | Coming in an update | Sorts the inbox, drafts replies and tracks what's open |
+| Support email | Sorts messages you paste in or connect, and drafts replies | Sorts the inbox, drafts replies and tracks what's open |
 | How to get it | In Claude, open [Plugins](https://claude.ai/customize/plugins), choose Discover and search for MyJumpStart. Needs a paid Claude plan | Follow the steps below |
 | Code | [`directory` branch](https://github.com/C4r50n-R0D/jumpstart/tree/directory#readme) | This page |
 
