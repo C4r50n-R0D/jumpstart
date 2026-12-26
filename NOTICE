@@ -8,7 +8,13 @@ project's Apache 2.0 license. GraphicBurger allows its resources to be modified
 and used in websites, but not redistributed as they are, so don't extract or
 reuse these images on their own. Get the textures from GraphicBurger instead.
 
-The homepage uses icons from Lucide (https://lucide.dev), under this license:
+Eight icons in docs/index.html (the ones whose ids start with "o-" or "s-") are
+adapted from an office icon set by GraphicBurger, and the same terms apply to
+them: they are not covered by the Apache 2.0 license, and shouldn't be extracted
+or reused on their own.
+
+The homepage's other icons are from Lucide (https://lucide.dev), under this
+license:
 
 ISC License
 
