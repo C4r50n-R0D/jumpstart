@@ -1,6 +1,6 @@
 [project]
 name = "jumpstart-kit"
-version = "0.6.0"
+version = "0.7.0"
 description = "A private business graph and toolkit that lets an AI assistant work with a small organization's inbox, calendar and documents"
 readme = "README.md"
 license = "Apache-2.0"

@@ -330,14 +330,22 @@ class Google:
     def mail(self, chosen: dict) -> int:
         labels = {x["name"].lower(): x["id"] for x in self.get(f"{GMAIL}/labels").json().get("labels", [])}
         wanted: dict[str, None] = {}
+        recent = f"newer_than:{int(chosen.get('days', 180))}d"
+        threads = set()
         for name in chosen["mail_labels"]:
             if name.lower() not in labels:
                 raise ConnectionProblem(f"There is no Gmail label called {name!r}.")
             for item in self.pages(f"{GMAIL}/messages", "messages", labelIds=labels[name.lower()],
-                                   q=f"newer_than:{int(chosen.get('days', 180))}d", maxResults=500):
+                                   q=recent, maxResults=500):
                 wanted[item["id"]] = None
+                threads.add(item.get("threadId"))
                 if len(wanted) >= MAX_MESSAGES:
                     break
+        # Gmail doesn't label a reply you send, so without these an answered conversation would look unanswered.
+        if wanted:
+            for item in self.pages(f"{GMAIL}/messages", "messages", labelIds="SENT", q=recent, maxResults=500):
+                if item.get("threadId") and item["threadId"] in threads:
+                    wanted[item["id"]] = None
         folder = self.workspace / "inbox" / "google"
         folder.mkdir(parents=True, exist_ok=True)
         for id in wanted:

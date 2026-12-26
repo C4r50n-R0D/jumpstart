@@ -11,7 +11,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from typing_extensions import TypedDict  # pydantic needs this one before Python 3.12
 
-from . import connect, grants, opportunities, social, start, work
+from . import connect, grants, opportunities, social, start, support, work
 from .ingest import ImportProblem, Importer, load_profile
 from .store import Store
 
@@ -31,7 +31,7 @@ REMOVE = ToolAnnotations(read_only_hint=False, destructive_hint=True, open_world
 
 NodeType = Literal["person", "organization", "event", "message", "document"]
 Job = Literal["onboard", "weekly-brief", "rfp-response", "grant-writing", "start-engagement", "payroll-prep",
-              "social-media", "connect-sources", "30-day-plan"]
+              "social-media", "support-inbox", "connect-sources", "30-day-plan"]
 Applicant = Literal["nonprofit 501(c)(3)", "other nonprofit", "small business", "unrestricted"]
 
 
@@ -146,7 +146,8 @@ def build(home: Path) -> MCPServer:
             return {"sample": True, **sync_workspace(here()), "try": [
                 "Prepare my week starting January 4, 2027.",
                 "Should we bid on the Community Nutrition Services RFP?",
-                "Does our Hollis grant budget meet the foundation's rules?"]}
+                "Does our Hollis grant budget meet the foundation's rules?",
+                "Which support emails need an answer as of December 11, 2026?"]}
         return {"sample": False, "setup_needed": not (home / "profile.json").exists()}
 
     @tool(WRITE)
@@ -218,6 +219,29 @@ def build(home: Path) -> MCPServer:
         with open_store() as store:
             first = work.day(start, "Start") if start else work.today_in(store)
             return work.brief(store, here(), first, max(1, min(days, 31)))
+
+    @tool(READ)
+    def support_queue(mailbox: str = "", as_of: str | None = None, days: int = 30, urgent_hours: int = 2,
+                      high_hours: int = 8, normal_hours: int = 24, limit: int = 25) -> dict[str, Any]:
+        """Support email that still needs an answer, most pressing first: who wrote, what they said, how long they've waited,
+        and why it may be urgent. mailbox is the address customers write to, such as help@example.org. Leave it out to
+        cover all outside mail. Call sync first for new mail. as_of is a date or time and defaults to now."""
+        hours = {"urgent": urgent_hours, "high": high_hours, "normal": normal_hours, "low": normal_hours * 3}
+        if min(hours.values()) < 1:
+            raise work.Problem("Reply times must be at least one hour.")
+        with open_store() as store:
+            return support.queue(store, mailbox, as_of, max(1, min(days, 180)), hours, max(1, min(limit, 50)))
+
+    @tool(WRITE)
+    def update_support(
+        conversation: str, status: Literal["open", "drafted", "waiting on customer", "escalated", "closed"],
+        priority: Literal["urgent", "high", "normal", "low"] | None = None, topic: str = "", owner: str = "", note: str = "",
+    ) -> dict[str, Any]:
+        """Save what was decided about one conversation from support_queue. This sends nothing and doesn't change the
+        mailbox. A closed conversation comes back by itself if the customer writes again. topic is one or two words,
+        such as "pickup times", so repeated questions can be counted."""
+        with open_store() as store:
+            return support.update(store, conversation, status, priority, topic, owner, note)
 
     @tool(READ)
     def review_rfp(document: str) -> dict[str, Any]:

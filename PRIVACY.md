@@ -6,7 +6,7 @@ Last updated December 25, 2026. This covers the MyJumpStart plugin and desktop e
 
 ## What it reads
 
-Only what you add or connect: mail, calendars, contacts, documents, budgets, social media results and timesheets you put in its folder, and the Slack channels, Gmail labels, Google calendars and Drive folders you choose. These can include personal information about your staff, clients and contacts. Leave out health, legal, personnel and client case records.
+Only what you add or connect: mail, calendars, contacts, documents, budgets, social media results and timesheets you put in its folder, and the Slack channels, Gmail labels (with your sent replies in those conversations), Google calendars and Drive folders you choose. These can include personal information about your staff, clients and contacts. Leave out health, legal, personnel and client case records.
 
 ## Where it goes
 

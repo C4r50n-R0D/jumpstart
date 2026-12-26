@@ -132,6 +132,11 @@ class Store:
             ).fetchall()
         return [self._node(r) for r in rows]
 
+    def text(self, id) -> str:
+        """Everything a node says, without the title repeated at the top of each passage."""
+        rows = self.db.execute("SELECT text FROM chunks WHERE node_id = ? ORDER BY rowid", (id,)).fetchall()
+        return "\n".join(r[0].partition("\n")[2] for r in rows)
+
     def neighbors(self, id, rels: tuple[str, ...] = ()) -> list[tuple[str, dict]]:
         rows = self.db.execute(
             "SELECT e.rel AS rel, n.* FROM edges e JOIN nodes n ON n.id = e.dst WHERE e.src = ? "

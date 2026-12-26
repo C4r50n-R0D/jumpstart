@@ -42,7 +42,7 @@ Five steps over about a month. Follow them yourself, or use them to help another
 ## 5. Hand it to your team (week 4)
 
 - [ ] Teach a second person to run `sync` and the weekly brief
-- [ ] Add one more job: social posts, payroll checks or tracking an engagement
+- [ ] Add one more job: support email, social posts, payroll checks or tracking an engagement
 - [ ] Write down the weekly routine and the off-limits list
 - [ ] Review who has access to the workspace, and disconnect what you don't use
 

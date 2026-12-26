@@ -25,14 +25,15 @@ Things to ask the practice organization:
 - "Help us answer the home delivery RFI."
 - "Does our Hollis grant budget meet the foundation's rules?"
 - "How did our December posts do, and what should we post in January?"
+- "Which support emails need an answer as of December 11, 2026?"
 - "How are we connected to Green Valley Farms?"
 - "Are timesheets ready for December 21 to January 3?"
 
-This is version 0.6, a working MVP. The Slack and Google connections have been tested against simulated services, not yet a live account.
+This is version 0.7, a working MVP. The Slack and Google connections have been tested against simulated services, not yet a live account.
 
 ## Use it as a Claude plugin
 
-The plugin adds the eight skills to the same tools. It works in Claude Code, and in Cowork tasks that run on your own computer. You need [uv](https://docs.astral.sh/uv/getting-started/installation/) installed first, which the desktop installer above doesn't ask for. In web and phone chats only the skills load, so use the desktop installer for ordinary chats.
+The plugin adds the nine skills to the same tools. It works in Claude Code, and in Cowork tasks that run on your own computer. You need [uv](https://docs.astral.sh/uv/getting-started/installation/) installed first, which the desktop installer above doesn't ask for. In web and phone chats only the skills load, so use the desktop installer for ordinary chats.
 
 In Claude Code:
 
@@ -88,6 +89,7 @@ These are the governments whose open bid lists we found published as open data. 
 | `grant-writing` | Finds grants, judges fit, writes the application, budget and reports |
 | `rfp-response` | Finds open ones. RFPs, bids and quotes: go or no-go, compliance matrix and draft. RFIs: short answers that help shape the RFP |
 | `start-engagement` | Turns a win into a plan with owners and dates |
+| `support-inbox` | Sorts support email by urgency, drafts replies from your approved answers, tracks what's open |
 | `social-media` | Reviews results, suggests posts from your own facts, keeps a content calendar |
 | `payroll-prep` | Finds timesheet problems before payroll |
 
@@ -97,6 +99,7 @@ These are the governments whose open bid lists we found published as open data. 
 - **Look up:** `search` `about` `how_connected` `weekly_brief`
 - **Win funding and work:** `find_grants` `grant_details` `find_rfps` `notice_details` `review_rfp` `check_budget` `track_opportunity`
 - **Deliver:** `start_engagement` `engagements` `set_task_status` `payroll_check`
+- **Support email:** `support_queue` `update_support`
 - **Social media:** `social_report` `post_ideas` `plan_post`
 
 ## Privacy
@@ -122,7 +125,9 @@ The full [privacy policy](PRIVACY.md) says what is read, where it goes and how t
 
 ## Known limits
 
-- Connections refresh when you ask for an update, not on their own. Microsoft 365 isn't supported yet.
+- Connections refresh when you ask for an update, not on their own. So support email is checked when you ask, not around the clock.
+- Support priorities start as guesses from wording. The assistant reads each message, and a person sends every reply.
+- Microsoft 365 isn't supported yet.
 - Google Sheets are skipped.
 - `find_grants` covers US federal grants only.
 - `find_rfps` searches every open federal notice, but only the states, counties and cities in the table above. No public list covers them all.

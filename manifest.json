@@ -2,8 +2,8 @@
   "manifest_version": "0.4",
   "name": "myjumpstart",
   "display_name": "MyJumpStart",
-  "version": "0.6.0",
-  "description": "A private map of your organization's work, for grants, RFPs, RFIs, weekly briefs and more",
+  "version": "0.7.0",
+  "description": "A private map of your organization's work, for grants, RFPs, support email, weekly briefs and more",
   "long_description": "MyJumpStart links your mail, calendar, contacts and documents on your own computer, so Claude can prepare your week, answer RFPs, write grants and plan posts from your real records.\n\nAfter you install it, start a new chat and say: **Help me get started with MyJumpStart.**\n\nEvery setting is optional. The first start needs an internet connection and can take a minute or two.",
   "author": {
     "name": "The MyJumpStart contributors"
@@ -90,6 +90,14 @@
     {
       "name": "weekly_brief",
       "description": "Meetings, deadlines and mail waiting for a reply"
+    },
+    {
+      "name": "support_queue",
+      "description": "Support email waiting for an answer, most pressing first"
+    },
+    {
+      "name": "update_support",
+      "description": "Saves what was decided about a support conversation"
     },
     {
       "name": "review_rfp",

@@ -40,7 +40,7 @@ uv run jumpstart --workspace ~/MyJumpStart connect google --client ~/Downloads/c
   --mail-label Work --calendar primary --drive-folder FOLDER_ID --rfp-folder FOLDER_ID
 ```
 
-Paste a Drive folder's link, or its id, which is the last part of the link. Only the permissions your choices need are requested. Mail attachments aren't copied. Drive permission covers every file you can open, because Google has no read-only permission for one folder, but MyJumpStart reads only the folders you name.
+Paste a Drive folder's link, or its id, which is the last part of the link. Only the permissions your choices need are requested. Mail attachments aren't copied. Your sent replies are copied only for conversations in the labels you choose, so answered mail doesn't look unanswered. For support email, choose the label its messages get, such as `Support`. Drive permission covers every file you can open, because Google has no read-only permission for one folder, but MyJumpStart reads only the folders you name.
 
 With a personal Gmail account the user type can only be External. While that project is in testing, Google ends the sign-in after 7 days, so you'd need to connect again each week.
 

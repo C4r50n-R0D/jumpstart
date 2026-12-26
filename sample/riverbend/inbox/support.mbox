@@ -1,0 +1,95 @@
+From sample@example
+From: Nora Quill <nora.quill@mailbox.example>
+To: help@riverbendpantry.example
+Date: Wed, 09 Dec 2026 08:15:00 -0500
+Subject: Pickup hours
+Message-ID: <s1@sample.example>
+Content-Type: text/plain; charset="utf-8"
+MIME-Version: 1.0
+
+Hello, what time can I pick up a box on Saturday, and do I need to bring anything?
+
+Nora
+
+From sample@example
+From: Riverbend Help <help@riverbendpantry.example>
+To: nora.quill@mailbox.example
+Date: Wed, 09 Dec 2026 10:30:00 -0500
+Subject: Re: Pickup hours
+Message-ID: <s2@sample.example>
+In-Reply-To: <s1@sample.example>
+References: <s1@sample.example>
+Content-Type: text/plain; charset="utf-8"
+MIME-Version: 1.0
+
+Hi Nora, the main warehouse is open Saturdays from 9:00 to noon. You don't need to bring anything.
+
+Riverbend
+
+From sample@example
+From: Owen Farrow <owen.farrow@mailbox.example>
+To: help@riverbendpantry.example
+Date: Wed, 09 Dec 2026 12:05:00 -0500
+Subject: Donation
+Message-ID: <s3@sample.example>
+Content-Type: text/plain; charset="utf-8"
+MIME-Version: 1.0
+
+I gave $40 online this morning and my card was charged twice. Can you refund one of them?
+
+Owen
+
+From sample@example
+From: Tess Albright <tess.albright@mailbox.example>
+To: help@riverbendpantry.example
+Date: Mon, 07 Dec 2026 17:40:00 -0500
+Subject: Volunteering
+Message-ID: <s4@sample.example>
+Content-Type: text/plain; charset="utf-8"
+MIME-Version: 1.0
+
+Hi, I'd like to volunteer on Saturdays. How do I sign up?
+
+Tess
+
+From sample@example
+From: Tess Albright <tess.albright@mailbox.example>
+To: help@riverbendpantry.example
+Date: Thu, 10 Dec 2026 09:10:00 -0500
+Subject: Re: Volunteering
+Message-ID: <s5@sample.example>
+In-Reply-To: <s4@sample.example>
+References: <s4@sample.example>
+Content-Type: text/plain; charset="utf-8"
+MIME-Version: 1.0
+
+Just checking that this reached someone. I'm still waiting to hear back.
+
+Tess
+
+From sample@example
+From: Cal Winslow <cal.winslow@mailbox.example>
+To: help@riverbendpantry.example
+Date: Fri, 11 Dec 2026 07:50:00 -0500
+Subject: Label on the granola
+Message-ID: <s6@sample.example>
+Content-Type: text/plain; charset="utf-8"
+MIME-Version: 1.0
+
+The granola in Thursday's box has no ingredient label. My son has a nut allergy and he had some at breakfast. He seems fine, but what is in it?
+
+Cal
+
+From sample@example
+From: Ruth Penney <ruth.penney@mailbox.example>
+To: help@riverbendpantry.example
+Date: Fri, 11 Dec 2026 08:30:00 -0500
+Subject: Saturday pickup
+Message-ID: <s7@sample.example>
+Content-Type: text/plain; charset="utf-8"
+MIME-Version: 1.0
+
+Are you open this Saturday, and until when?
+
+Ruth
+
