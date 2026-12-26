@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from . import calls
-from .ingest import read_day, read_document, read_rows
+from .ingest import FREEMAIL, read_day, read_document, read_rows, split_numbers
 from .store import Store, words
 
 
@@ -17,7 +17,10 @@ class Problem(Exception):
 
 def day(text: str, label: str) -> date:
     try:
-        return date.fromisoformat(text)
+        found = date.fromisoformat(text)
+        if not 1990 <= found.year <= 2100:
+            raise ValueError
+        return found
     except (ValueError, TypeError):
         raise Problem(f"{label} must be a date like 2027-01-31, not {text!r}.") from None
 
@@ -37,18 +40,46 @@ def one(store: Store, name: str, type: str | None = None) -> dict:
 # -- weekly brief ------------------------------------------------------------
 
 
+def from_us(mail: dict, is_ours) -> bool:
+    """Whether the organization wrote it. Anyone can put its address on a message, but that fails the sender check."""
+    return is_ours(mail["sender"]) and "sender_check" not in mail
+
+
+def internal(store: Store, mail: dict, is_ours) -> bool:
+    """One colleague writing to another, as when a customer's message is forwarded. The customer has heard nothing."""
+    to = [person["id"].removeprefix("person:") for _, person in store.neighbors(mail["id"], ("sent to",))]
+    return bool(to) and from_us(mail, is_ours) and all(map(is_ours, to))
+
+
 def waiting_on_us(store: Store, today: date, days: int = 21) -> list[dict]:
     """Threads whose latest message came from outside, from a person, recently."""
     own = (store.meta("profile", {}).get("domain") or "").lower()
+    if not own:
+        return []
+
+    def is_ours(address: str) -> bool:
+        return address.endswith("@" + own)
+
     last: dict[str, dict] = {}
     for mail in store.of_type("message", end=today.isoformat()):
-        last[mail["thread"]] = mail  # oldest to newest, so the latest wins
+        if not (mail["automated"] or "channel" in mail or internal(store, mail, is_ours)):
+            last[mail["thread"]] = mail  # oldest to newest, so the latest wins
     since = (today - timedelta(days=days)).isoformat()
     return [
-        {"subject": m["name"], "from": m["sender"], "date": m["date"], "id": m["id"]}
-        for m in last.values()
-        if m["date"][:10] >= since and not m["automated"] and "channel" not in m and own and not m["sender"].endswith("@" + own)
+        {"subject": m["name"], "from": m["sender"], "date": m["date"], "id": m["id"],
+         **({"sender_check": m["sender_check"]} if "sender_check" in m else {})}
+        for m in last.values() if m["date"][:10] >= since and not from_us(m, is_ours)
     ]
+
+
+def waiting_note(store: Store) -> dict:
+    own = (store.meta("profile", {}).get("domain") or "").lower()
+    if not own:
+        return {"waiting_note": "Can't tell who is waiting for a reply, because the organization's email domain isn't set."}
+    if own in FREEMAIL:
+        return {"waiting_note": f"The organization's email domain is {own}, which anyone can use, so mail from other {own} "
+                                "addresses isn't listed. Use support_queue with the organization's own address."}
+    return {}
 
 
 def rfp_dates(store: Store, workspace: Path, start: date, end: date) -> list[dict]:
@@ -104,7 +135,7 @@ def brief(store: Store, workspace: Path, start: date, days: int) -> dict:
         "due": [{"type": n["type"], "name": n["name"], "due": n["date"], "status": n["status"], "id": n["id"],
                  "overdue": n["date"] < start.isoformat()} for n in due],
         "dates_in_rfps": rfp_dates(store, workspace, start, end),
-        "waiting_on_us": waiting[:25], "waiting_total": len(waiting),
+        "waiting_on_us": waiting[:25], "waiting_total": len(waiting), "waiting_covers": "the 21 days before the start date", **waiting_note(store),
     }
 
 
@@ -118,7 +149,8 @@ def related_mail(store: Store, name: str, limit: int = 8) -> list[dict]:
     for hit in store.search(name, ("message",), 40):
         subject = {w for w in words(hit["name"]) if w not in ("re", "fw", "fwd")}
         if len(title & subject) >= 2 and len(title & subject) / len(subject) >= 0.6 and not hit.get("automated"):
-            out.setdefault(hit["id"], {"from": hit.get("sender"), "date": hit.get("date"), "id": hit["id"], "text": hit["text"][:600]})
+            out.setdefault(hit["id"], {"from": hit.get("sender"), "date": hit.get("date"), "id": hit["id"], "text": hit["text"][:600],
+                                      **({"sender_check": hit["sender_check"]} if "sender_check" in hit else {})})
     return sorted(out.values(), key=lambda m: m["date"] or "", reverse=True)[:limit]
 
 
@@ -174,10 +206,14 @@ def review_rfp(store: Store, workspace: Path, document: str) -> dict:
                                  **evidence_for(store, sentence)})
     results = ("on topic", "may fall short", "loosely related", "nothing found")
     _, what, advice = calls.KINDS.get(kind, ("", "The kind of request isn't clear from its opening.", "Ask the person what it is."))
-    points = calls.scoring(text)
+    points, today = calls.scoring(text), today_in(store).isoformat()
+    dates = [d | {"passed": d["date"] < today} for d in calls.dates_in(text)]
+    vague = calls.dates_without_a_year(text)
+    late = {"date_warning": f"Every date found in this call has passed (today is {today}). Check that it's still open before any work."
+            } if dates and all(d["passed"] for d in dates) else {}
     return {
         "rfp": node["name"], "id": node["id"], "kind": kind, "what_it_is": what, "how_to_answer": advice,
-        "dates": calls.dates_in(text), "submission_rules": rules, "money": money,
+        "today": today, "dates": dates, **late, **({"dates_without_a_year": vague} if vague else {}), "submission_rules": rules, "money": money,
         "scoring": points, "points_total": sum(p["points"] for p in points),
         "tally": {s: sum(r["evidence_match"] == s for r in requirements) for s in results},
         "requirements": requirements, "messages_about_it": related_mail(store, node["name"]),
@@ -192,8 +228,8 @@ def review_rfp(store: Store, workspace: Path, document: str) -> dict:
 OPPORTUNITY_STATUS = ("considering", "pursuing", "submitted", "won", "lost", "declined")
 
 
-def track_opportunity(store: Store, name: str, due: str, status: str, document: str | None, notes: str) -> dict:
-    if status not in OPPORTUNITY_STATUS:
+def track_opportunity(store: Store, name: str, due: str, status: str | None, document: str | None, notes: str | None) -> dict:
+    if status and status not in OPPORTUNITY_STATUS:
         raise Problem(f"Status must be one of: {', '.join(OPPORTUNITY_STATUS)}.")
     if not name.strip():
         raise Problem("The opportunity needs a name.")
@@ -201,7 +237,9 @@ def track_opportunity(store: Store, name: str, due: str, status: str, document: 
     source = one(store, document, "document") if document else None
     same = [n for n in store.of_type("opportunity") if n["name"].lower() == name.strip().lower()]
     id = same[0]["id"] if same else f"opportunity:{uuid.uuid4().hex[:10]}"
-    store.put(id, "opportunity", name.strip(), due, origin="user", status=status, notes=notes)
+    old = same[0] if same else {}
+    store.put(id, "opportunity", name.strip(), due, origin="user", status=status or old.get("status", "considering"),
+              notes=old.get("notes", "") if notes is None else notes)
     if source:
         store.link(id, "asked for in", source["id"], "user")
     return store.get(id)
@@ -271,7 +309,9 @@ def payroll_check(workspace: Path, start: str, end: str) -> dict:
     staff = {r["name"]: r for r in rows("staff.csv") if r.get("name")}
     known = {" ".join(name.lower().split()): name for name in staff}
     hours: dict[str, dict[date, float]] = {}
-    flags = []
+    weeks: dict[tuple[str, date], float] = {}  # whole weeks, because overtime doesn't stop where a pay period does
+    flags = [f"Line {n} of timesheets.csv has too many cells, so its hours may be misread."
+             for n in split_numbers(workspace / "payroll" / "timesheets.csv")]
     for number, row in enumerate(rows("timesheets.csv"), 2):
         try:
             worked, amount = read_day(row["date"]), float(row["hours"])
@@ -280,10 +320,13 @@ def payroll_check(workspace: Path, start: str, end: str) -> dict:
         if not worked:
             flags.append(f"Line {number} of timesheets.csv has a date or hours that can't be read.")
             continue
-        if not first <= worked <= last:
-            continue
         name = row.get("name", "")
         name = known.get(" ".join(name.lower().split()), name)
+        if 0 <= amount <= 24:
+            week = name, worked - timedelta(days=worked.weekday())
+            weeks[week] = weeks.get(week, 0) + amount
+        if not first <= worked <= last:
+            continue
         if not 0 <= amount <= 24:
             flags.append(f"{name or 'Someone'} has {amount:g} hours on {worked}. It was left out of the total.")
             continue
@@ -302,13 +345,11 @@ def payroll_check(workspace: Path, start: str, end: str) -> dict:
             flags.append(f"{name or 'A row with no name'} has hours but isn't on the staff list.")
         elif not days and kind == "hourly":
             flags.append(f"{name} is hourly and has no timesheet for this period.")
-        weeks: dict[date, float] = {}
-        for worked, amount in days.items():
-            monday = worked - timedelta(days=worked.weekday())
-            weeks[monday] = weeks.get(monday, 0) + amount
-        for monday, amount in sorted(weeks.items()):
+        for monday in sorted({worked - timedelta(days=worked.weekday()) for worked in days}):
+            amount = weeks[name, monday]
             if kind == "hourly" and amount > 40:
-                flags.append(f"{name} worked {amount:g} hours in the week of {monday}, over 40. Check overtime.")
+                split = " That week includes days outside this period." if monday < first or monday + timedelta(days=6) > last else ""
+                flags.append(f"{name} worked {amount:g} hours in the week of {monday}, over 40. Check overtime.{split}")
         expected = staff.get(name, {}).get("expected_hours", "")
         try:
             usual = float(expected) if expected else None

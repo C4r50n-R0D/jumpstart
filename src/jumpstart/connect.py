@@ -49,7 +49,7 @@ OWNED = {
 MAX_MESSAGES = 3000
 MAX_FILE = 20_000_000
 KEEP_HEADERS = ("From", "To", "Cc", "Date", "Subject", "Message-ID", "In-Reply-To", "References",
-                "List-Id", "List-Unsubscribe")
+                "List-Id", "List-Unsubscribe", "Auto-Submitted", "X-Autoreply", "Precedence")
 
 
 class ConnectionProblem(Exception):
@@ -108,6 +108,8 @@ def load_secret(workspace: Path, name: str) -> dict:
 
 def disconnect(workspace: Path, name: str) -> None:
     """Forget the sign-in and delete everything the connection copied."""
+    if name not in settings(workspace) and not secret_file(workspace, name).exists():
+        raise ConnectionProblem(f"{name.title()} isn't connected. Any {name.title()} files here were added by hand, so they were left alone.")
     secret_file(workspace, name).unlink(missing_ok=True)
     for owned in OWNED[name]:
         path = workspace / owned
@@ -225,6 +227,9 @@ def connect_slack(workspace: Path, channels: list[str], days: int, private: bool
     chosen = [c.strip().lstrip("#") for c in channels if c.strip()]
     if not chosen:
         raise ConnectionProblem("Choose at least one channel.")
+    if "slack" not in settings(workspace) and (workspace / "slack" / "users.json").exists():
+        raise ConnectionProblem("The slack folder holds an export that was added by hand, and connecting would replace it. "
+                                "Move that folder somewhere else first, then connect.")
     try:
         load_secret(workspace, "slack")
     except ConnectionProblem:
@@ -459,6 +464,8 @@ def light_mail(raw: bytes) -> bytes:
                 out[name] = re.sub(r"[\r\n]+\s*", " ", str(mail[name]))
             except (ValueError, IndexError):
                 continue  # a malformed header is not worth losing the message for
+    if mail.get("Authentication-Results"):  # the first one is Gmail's own; a sender could have added the rest
+        out["Authentication-Results"] = re.sub(r"[\r\n]+\s*", " ", str(mail["Authentication-Results"]))
     out.set_content(mail_text(mail))
     return out.as_bytes()
 
