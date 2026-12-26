@@ -127,9 +127,11 @@ class Store:
         if not rows:
             rows = self.db.execute(
                 "SELECT * FROM nodes WHERE instr(lower(name), ?) > 0 AND type = coalesce(?, type) "
-                "ORDER BY type NOT IN ('person','organization'), length(name) LIMIT 10",
+                "ORDER BY type NOT IN ('person','organization'), length(name)",
                 (wanted, type),
             ).fetchall()
+            start = re.compile(r"(?<!\w)" + re.escape(wanted))  # "ana" must not find Diana
+            rows = [r for r in rows if start.search(r["name"].lower())][:10]
         return [self._node(r) for r in rows]
 
     def text(self, id) -> str:

@@ -303,6 +303,9 @@ class Index:
                                                    if h["id"] not in {f["id"] for f in full}]
                 hits += [h | {"words_matched": "all"} for h in full] + [h | {"words_matched": "some"} for h in part[:4]]
                 covered.append(line | {"searched": True, "matches": len(full), "copied": have[source][:10]})
+                if datetime.now(timezone.utc) - datetime.fromisoformat(have[source]) > timedelta(days=2):
+                    covered[-1]["warning"] = (f"This copy is from {have[source][:10]} because a newer one couldn't be downloaded. "
+                                              "Newer notices and changed deadlines are missing.")
         finally:
             db.close()
         # Notices known to be in the state come before those that don't say where the work is.
@@ -328,6 +331,8 @@ class Index:
         if not row:
             raise Problem(f"No notice has the id {id!r}. Ids come from find_rfps.")
         out = {k: row[k] for k in row.keys() if row[k]}
+        if row["due"] and row["due"][:10] < self.today().isoformat():
+            out["warning"] = f"The deadline has passed ({row['due'][:10]}). Check the link in case it was extended."
         return out | {"next": "The full documents are at the link. Ask the person to download them and drop them into the "
                               "\"Add files here\" folder, then call sync and review_rfp."}
 

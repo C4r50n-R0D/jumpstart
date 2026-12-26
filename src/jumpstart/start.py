@@ -28,14 +28,19 @@ MAX_UNZIPPED = 2_000_000_000
 # -- the workspace -----------------------------------------------------------
 
 
-def create(workspace: Path, name: str, domain: str = "", timezone: str = "America/New_York", mission: str = "") -> dict:
-    """Make the folders and profile, or update the profile of a workspace that has one."""
+def create(workspace: Path, name: str, domain: str | None = None, timezone: str | None = None, mission: str | None = None) -> dict:
+    """Make the folders and profile, or update the profile of a workspace that has one. What isn't given stays as it was."""
     file = workspace / "profile.json"
     before = file.read_text("utf-8") if file.exists() else None
     for folder in (*FOLDERS, DROP):
         (workspace / folder).mkdir(parents=True, exist_ok=True)
-    profile = {"name": name.strip(), "domain": domain.strip().lower().lstrip("@"), "timezone": timezone.strip(),
-               "mission": mission.strip()}
+    try:
+        kept = json.loads(before) if before else {}
+    except ValueError:
+        kept = {}
+    given = {"domain": None if domain is None else email_domain(domain), "timezone": timezone, "mission": mission}
+    profile = {"domain": "", "timezone": "America/New_York", "mission": "", **kept, "name": name.strip(),
+               **{key: value.strip() for key, value in given.items() if value is not None}}
     file.write_text(json.dumps(profile, indent=2) + "\n", "utf-8")
     try:
         return load_profile(workspace)
@@ -45,6 +50,12 @@ def create(workspace: Path, name: str, domain: str = "", timezone: str = "Americ
         else:
             file.write_text(before, "utf-8")
         raise
+
+
+def email_domain(text: str) -> str:
+    """The domain in what the person gave: an email address, a website or the domain itself."""
+    text = re.sub(r"^\w+://", "", text.strip().lower())
+    return re.split(r"[/?#:]", text.rpartition("@")[2])[0].removeprefix("www.")
 
 
 def tidy(picked: Path) -> Path:

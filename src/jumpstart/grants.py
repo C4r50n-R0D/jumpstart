@@ -9,7 +9,7 @@ from pathlib import Path
 
 import requests
 
-from .ingest import read_rows, slug
+from .ingest import read_day, read_rows, slug, split_numbers
 from .work import Problem
 
 API = "https://api.grants.gov/v1/api/"
@@ -98,14 +98,17 @@ def find(keywords: str, applicant: str, limit: int, forecasted: bool, post=None,
 
 
 def detail(id: str, post=None) -> dict:
-    if not id.isdigit():
+    if not re.fullmatch(r"[0-9]{1,12}", id):
         raise Problem("Use the id from find_grants, which is a number.")
     data = ask("fetchOpportunity", {"opportunityId": int(id)}, post)
     about = data.get("synopsis") or data.get("forecast") or {}
     text = re.sub(r"(?i)<(br|/p|/li|/div)[^>]*>", "\n", unescape(about.get("synopsisDesc") or about.get("forecastDesc") or ""))
+    closes = about.get("responseDate") or about.get("responseDateDesc")
+    day = read_day(" ".join(str(closes or "").split()[:3]))
     return {
+        **({"warning": f"The closing date has passed ({day})."} if day and day < date.today() else {}),
         "id": id, "number": data.get("opportunityNumber"), "title": unescape(data.get("opportunityTitle") or ""),
-        "closes": about.get("responseDate") or about.get("responseDateDesc"),
+        "closes": closes,
         "award_ceiling": about.get("awardCeiling"), "award_floor": about.get("awardFloor"),
         "cost_sharing_required": about.get("costSharing"),
         "applicants": [a.get("description") for a in about.get("applicantTypes") or []],
@@ -113,6 +116,21 @@ def detail(id: str, post=None) -> dict:
         "link": f"https://www.grants.gov/search-results-detail/{id}",
         "note": "Read the full announcement on Grants.gov before deciding. " + NOTICE,
     }
+
+
+def worked_out(basis: str) -> float | None:
+    """What a basis such as '20 hours x 48 weeks x $24' comes to, or None if it isn't plain multiplication."""
+    parts = [re.findall(r"\d[\d,]*(?:\.\d+)?", part) for part in re.split(r"\s+x\s+|\s*[×*]\s*", basis, flags=re.I)]
+    if len(parts) < 2 or "%" in basis or any(len(numbers) != 1 for numbers in parts):
+        return None
+    out = 1.0
+    for numbers in parts:
+        out *= float(numbers[0].replace(",", ""))
+    return out
+
+
+INDIRECT = re.compile(r"\b(indirect|overhead|f\s*&\s*a|facilities (?:and|&) admin\w*|de minimis)\b", re.I)
+TOTAL = re.compile(r"\s*(?:grand |sub|sub-|project |budget )?totals?\b(?: (?:requested|request|costs?|budget|project.*|direct.*))?\s*:?\s*", re.I)
 
 
 def check_budget(workspace: Path, file: str, ceiling: float | None, indirect_limit: float | None,
@@ -131,7 +149,11 @@ def check_budget(workspace: Path, file: str, ceiling: float | None, indirect_lim
     rows = read_rows(path)
     if not rows or not {"category", "item", "requested"} <= set(rows[0]):
         raise Problem("The budget needs the columns category, item, basis, requested and match.")
-    flags, categories, seen = [], {}, set()
+    split = split_numbers(path)
+    if split:
+        raise Problem(f"Line {split[0]} of {path.name} has more cells than the headings. An amount with a comma, such as 1,200, "
+                      "needs quotation marks around it or no comma.")
+    flags, categories, seen, stated = [], {}, set(), []
     totals = {"requested": 0.0, "match": 0.0}
     for number, row in enumerate(rows, 2):
         label = row["item"] or f"Line {number}"
@@ -144,16 +166,28 @@ def check_budget(workspace: Path, file: str, ceiling: float | None, indirect_lim
                 raise Problem(f"Line {number} ({label}) has a {column} amount that can't be read: {text!r}.") from None
             if not 0 <= amounts[column] < float("inf"):
                 raise Problem(f"Line {number} ({label}) has a {column} amount that isn't valid: {text}.")
+        if TOTAL.fullmatch(row["item"]) or (not row["item"] and TOTAL.fullmatch(row["category"])):
+            stated.append((row["item"] or row["category"], amounts["requested"]))  # adding it in would count everything twice
+            continue
+        for column in totals:
             totals[column] += amounts[column]
         name = row["category"].lower() or "uncategorized"
         categories[name] = round(categories.get(name, 0) + amounts["requested"], 2)
         if not row.get("basis"):
             flags.append(f"{label} doesn't show how its amount was worked out.")
+        sum_ = worked_out(row.get("basis", ""))
+        if sum_ is not None and all(abs(sum_ - a) > 1 for a in (*amounts.values(), sum(amounts.values()))):
+            flags.append(f"{label}: {row['basis']} works out to ${sum_:,.2f}, but the line says ${sum(amounts.values()):,.2f}.")
         if (name, label.lower()) in seen:
             flags.append(f"{label} is listed twice under {name}.")
         seen.add((name, label.lower()))
     requested, match = round(totals["requested"], 2), round(totals["match"], 2)
-    indirect = sum(v for k, v in categories.items() if k.startswith(("indirect", "overhead")))
+    for label, amount in stated:
+        if not re.match("sub", label.strip(), re.I) and "direct" not in label.lower() and abs(amount - requested) > 1:
+            flags.append(f"The file's own {label.lower()} is ${amount:,.2f}, but its lines add up to ${requested:,.2f}.")
+    indirect = sum(v for k, v in categories.items() if INDIRECT.search(k))
+    if indirect_limit is not None and not any(map(INDIRECT.search, categories)):
+        flags.append("No category is named indirect or overhead, so the indirect limit wasn't checked. Ask which lines are indirect.")
     direct = requested - indirect
     rate = round(100 * indirect / direct, 1) if direct else 0.0
     if ceiling is not None and requested > ceiling:

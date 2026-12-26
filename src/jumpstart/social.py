@@ -53,7 +53,10 @@ def load(workspace: Path) -> tuple[list[dict], list[str]]:
                     "topic": row.get(found["topic"] or "", "").lower()}
             for name in NUMBERS:
                 digits = re.sub(r"[,\s]", "", row.get(found[name] or "", ""))
-                post[name] = int(float(digits)) if re.fullmatch(r"\d+(\.\d+)?", digits) else None
+                number_ = re.fullmatch(r"(\d+(?:\.\d+)?)([km]?)", digits, re.I)
+                post[name] = round(float(number_[1]) * {"": 1, "k": 1e3, "m": 1e6}[number_[2].lower()]) if number_ else None
+                if not number_ and re.search(r"\w", digits) and digits.lower() not in ("n/a", "na", "null", "none"):
+                    warnings.append(f"Line {number} of {file.name} has {name} that can't be read, so they weren't counted: {digits}.")
             key = (post["date"], post["platform"], post["text"])
             if key in seen:  # the same post in two overlapping exports
                 continue
@@ -92,12 +95,16 @@ def report(workspace: Path, start: str, end: str) -> dict:
     now = [p for p in posts if first.isoformat() <= p["date"] <= last.isoformat()]
     earlier = [p for p in posts if before[0] <= p["date"] <= before[1]]
 
+    oldest = min(p["date"] for p in posts)
+
     def rate(post):
         return post["engagements"] / post["impressions"] if post["impressions"] else 0
 
     return {
         "period": f"{first} to {last}", "total": summary(now),
-        "previous_period": {"period": f"{before[0]} to {before[1]}", **summary(earlier)},
+        "previous_period": {"period": f"{before[0]} to {before[1]}", **summary(earlier), **(
+            {"incomplete": f"The exports only start on {oldest}, so don't call this a rise."} if oldest > before[0] else {})},
+        "results_cover": f"{oldest} to {max(p['date'] for p in posts)}",
         "by_platform": grouped(now, lambda p: p["platform"]),
         "by_topic": grouped([p for p in now if p["topic"]], lambda p: p["topic"]),
         "by_weekday": grouped(now, lambda p: date.fromisoformat(p["date"]).strftime("%A")),

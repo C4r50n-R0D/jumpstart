@@ -13,9 +13,9 @@ pytestmark = pytest.mark.anyio
 HELP, FRIDAY = "help@riverbendpantry.example", "2026-12-11T09:00"
 
 
-def eml(folder, name, sender, sent, subject, body, extra=""):
+def eml(folder, name, sender, sent, subject, body, extra="", to=HELP):
     (folder / "inbox" / f"{name}.eml").write_text(
-        f"From: {sender}\nTo: {HELP}\nDate: {sent}\nSubject: {subject}\nMessage-ID: <{name}@x>\n{extra}\n{body}\n")
+        f"From: {sender}\nTo: {to}\nDate: {sent}\nSubject: {subject}\nMessage-ID: <{name}@x>\n{extra}\n{body}\n")
 
 
 async def ask(call, **more):
@@ -59,7 +59,7 @@ async def test_a_corrected_priority_stands_and_escalations_stay_after_a_reply(ca
     await call("update_support", conversation=owen["conversation"], status="escalated", priority="urgent", owner="Dana Whitfield")
     assert (await ask(call))["conversations"][0]["from"] in ("Owen Farrow", "Cal Winslow")
     eml(workspace, "reply", f"Riverbend <{HELP}>", "Fri, 11 Dec 2026 08:40:00 -0500", "Re: Donation", "Dana will check today.",
-        "In-Reply-To: <s3@sample.example>\n")
+        "In-Reply-To: <s3@sample.example>\n", "owen.farrow@mailbox.example")
     await call("sync")
     kept = next(c for c in (await ask(call))["conversations"] if c["from"] == "Owen Farrow")
     assert (kept["status"], kept["owner"], kept["unanswered_messages"]) == ("escalated", "Dana Whitfield", 0)

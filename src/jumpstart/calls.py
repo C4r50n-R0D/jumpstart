@@ -18,6 +18,10 @@ DATE = re.compile(rf"\b({MONTH})\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b|\
                   rf"|\b(\d{{1,2}})(?:st|nd|rd|th)?\s+({MONTH})\s+(\d{{4}})\b", re.I)
 
 
+SHORT_DATE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d\d)\b(?!/)")
+NO_YEAR = re.compile(rf"\b(?=(?-i:[A-Z]))(?:{MONTH})\s+\d{{1,2}}(?:st|nd|rd|th)?\b(?!,?\s+\d{{4}})", re.I)
+
+
 # What each kind of request is for, and what an answer should do.
 KINDS = {
     "RFI": (r"requests? for information|\brfis?\b|sources? sought|request for (?:input|feedback)|market research",
@@ -120,7 +124,17 @@ def dates_in(text: str) -> list[dict]:
             except ValueError:
                 continue
             found.setdefault((value, sentence), {"date": value.isoformat(), "text": sentence[:240]})
+        for m in SHORT_DATE.finditer(sentence):
+            try:
+                value = date(2000 + int(m[3]), int(m[1]), int(m[2]))
+            except ValueError:
+                continue
+            found.setdefault((value, sentence), {"date": value.isoformat(), "text": sentence[:240]})
     return sorted(found.values(), key=lambda d: d["date"])
+
+
+def dates_without_a_year(text: str) -> list[str]:
+    return list(dict.fromkeys(sentence[:240] for _, sentence in sentences(text) if NO_YEAR.search(sentence)))
 
 
 def scoring(text: str) -> list[dict]:
