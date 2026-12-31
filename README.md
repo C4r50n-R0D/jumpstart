@@ -6,7 +6,7 @@ It is a set of written instructions, called skills. You attach your files in a c
 
 ## Get started
 
-Start a chat and say "Help me get started with MyJumpStart." Or attach a file and ask:
+Start a chat and say "Help me get started with MyJumpStart." To see every job with examples, and how to connect tools like Gmail, ask "What can MyJumpStart do?" Or attach a file and ask:
 
 - "Should we bid on this RFP?" with the RFP and a past proposal or capability statement
 - "Answer this RFI for us." with the RFI and a description of your work
@@ -14,12 +14,14 @@ Start a chat and say "Help me get started with MyJumpStart." Or attach a file an
 - "Prepare my week." with a calendar export, or with your calendar connected to Claude
 - "Which of these support emails should we answer first?" with your mail connected to Claude, or the messages pasted in
 - "How did our posts do, and what should we post next month?" with an export of your results
+- "Design a post for our open house." with your logo or brand colors, and the date, time and place
 - "Are these timesheets ready for payroll?" with the timesheets
 
 ## Skills
 
 | Skill | What it does |
 | --- | --- |
+| `capabilities` | Shows what it can do, with example requests and how to connect your tools |
 | `get-started` | Finds a first job that fits you and says which files to attach |
 | `rfp-response` | Go or no-go, a list of requirements with your evidence, and a draft. Short answers for RFIs |
 | `grant-writing` | Judges fit, writes the application, checks the budget and plans reports |
@@ -27,6 +29,7 @@ Start a chat and say "Help me get started with MyJumpStart." Or attach a file an
 | `support-inbox` | Sorts support email by urgency and drafts replies for you to send |
 | `start-engagement` | Turns a win into a plan with owners and dates |
 | `social-media` | Reviews results, suggests posts from your own facts, plans a calendar |
+| `post-design` | Designs a post in your brand colors, with one to three extra versions to pick from |
 | `payroll-prep` | Finds timesheet problems before payroll. It never runs payroll |
 
 ## What it runs and sends

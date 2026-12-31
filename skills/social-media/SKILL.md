@@ -27,3 +27,5 @@ Ask before using a meeting, a funder's or partner's name, a contract, or money. 
 ## Plan
 
 After the person picks, give a calendar table: date, platform, text, image, status. Use `approved` only for text they approved. This plugin doesn't keep it, so tell them to save it. The person posts them.
+
+When a post needs an image, use the `post-design` skill.

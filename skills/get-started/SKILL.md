@@ -1,6 +1,6 @@
 ---
 name: get-started
-description: Help a small business or nonprofit start using MyJumpStart. Use when someone asks how to get started with MyJumpStart, what it can do, or which files to attach.
+description: Help a small business or nonprofit start using MyJumpStart. Use when someone asks how to get started with MyJumpStart or which files to attach. For a list of what it can do or how to connect tools, use capabilities.
 ---
 
 # Get someone started
@@ -17,6 +17,7 @@ Goal: in one sitting, the person gets one useful result from their own files. As
 | Answer support email | The messages, or a mail service connected to Claude, plus any standard answers |
 | Start work they've won | The signed agreement or proposal |
 | Review or plan social posts | An export of results from Meta Business Suite, LinkedIn or a scheduling tool |
+| Design a post | A logo or brand colors, plus the date, time, place and any must-have wording |
 | Check hours before payroll | Timesheets with name, date and hours |
 
 2. Before any files, say plainly: attached files go to Anthropic, as in any Claude chat. Leave out health, legal, personnel and client case files, bank details and Social Security numbers.
