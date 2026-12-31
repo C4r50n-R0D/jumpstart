@@ -1,6 +1,6 @@
 ---
 name: capabilities
-description: Explain what MyJumpStart can do, with example requests to copy and how to connect Gmail, Google Calendar, Google Drive, Slack, Outlook and other tools. Use for "what can you do", "what can MyJumpStart do", "show me examples", "how do I use this", "help", or "can it connect to Gmail?" To set it up, use onboard.
+description: Explain what MyJumpStart can do, with example requests to copy and how to connect Gmail, Google Calendar, Google Drive, Slack, Outlook, notes and other tools. Use for "what can you do", "what can MyJumpStart do", "show me examples", "how do I use this", "help", or "can it connect to Gmail?" To set it up, use onboard.
 ---
 
 # Show what MyJumpStart can do
@@ -26,7 +26,7 @@ Goal: the person leaves with one request they can send right now. Keep it to one
 | Plan social posts | "How did our posts do last month, and what should we post next?" | A results export, or documents for ideas |
 | Design a post | "Design a post inviting volunteers to our welcome session." | Brand colors or a logo, plus the date, time and place |
 | Check timesheets | "Are timesheets ready for this pay period?" | Staff list and timesheets |
-| Look something up * | "What do we know about this funder?" "How are we connected to them?" | Contacts, mail or documents |
+| Look something up * | "What do we know about this funder?" "How are we connected to them?" "What did my notes say about the grant?" | Contacts, mail, documents or notes |
 
 It drafts and checks. It never sends, submits, posts, signs or pays. Mention that once.
 
@@ -45,8 +45,13 @@ Ask which tool they use, then give only the ways that fit it. Start with the fir
 | Google Drive | 1, 3 | "Find our last annual report and list the results in it." |
 | Slack | 1, 2, 3 | "What did we promise in the programs channel this month?" |
 | Outlook and Microsoft 365 | 1, and 2 for calendar, contacts and .eml messages | "What's on my calendar this week?" |
+| Obsidian, or any folder of notes | Say "Connect my notes" * | "What did I write about our cold storage plan?" |
+| Notion | 1, and 2: a Markdown export (.zip) | "What do my notes say about this funder?" |
+| Apple Notes | 2: one note at a time, exported as Markdown | "Which of my notes mention this client?" |
 | Facebook, Instagram, LinkedIn | 2: a results export | "Which posts worked best last month?" |
 | Payroll | Timesheets and a staff list as .csv, hours only | "Any missing hours before payroll?" |
+
+A connected notes folder is read where it is, needs no administrator, and stays current by itself.
 
 For a tool not listed, suggest looking for it under Connectors, or adding an export. Don't say it works until it has. Menus change, so if a name here doesn't match their screen, ask what they see.
 

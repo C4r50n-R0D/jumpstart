@@ -45,6 +45,7 @@ SCOPES = {
 OWNED = {
     "slack": ("slack",),
     "google": ("inbox/google", "calendar/google.ics", "documents/google-drive", "rfps/google-drive"),
+    "notes": (),  # read where they are, so there are no copies to delete
 }
 MAX_MESSAGES = 3000
 MAX_FILE = 20_000_000
@@ -484,6 +485,8 @@ def pull_all(workspace: Path) -> tuple[dict, list[str]]:
     """Refresh every connection. A failure keeps the last copy and becomes a warning."""
     pulled, warnings = {}, []
     for name, chosen in settings(workspace).items():
+        if name == "notes":  # nothing to copy: see notes.py
+            continue
         source = {"slack": Slack, "google": Google}.get(name)
         if not source:
             warnings.append(f"connections.json has an unknown connection: {name}")

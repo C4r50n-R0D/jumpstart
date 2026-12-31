@@ -1,12 +1,12 @@
 # Privacy policy
 
-Last updated December 25, 2026. This covers the MyJumpStart plugin and desktop extension.
+Last updated December 31, 2026. This covers the MyJumpStart plugin and desktop extension.
 
 **The short version:** MyJumpStart runs on your computer. The people who make it receive none of your data. There are no accounts, analytics or tracking.
 
 ## What it reads
 
-Only what you add or connect: mail, calendars, contacts, documents, budgets, social media results and timesheets you put in its folder, and the Slack channels, Gmail labels (with your sent replies in those conversations), Google calendars and Drive folders you choose. These can include personal information about your staff, clients and contacts. Leave out health, legal, personnel and client case records.
+Only what you add or connect: mail, calendars, contacts, documents, budgets, social media results and timesheets you put in its folder, and the Slack channels, Gmail labels (with your sent replies in those conversations), Google calendars and Drive folders you choose, and the notes folder you connect, except the folders in it you leave out. These can include personal information about your staff, clients and contacts. Leave out health, legal, personnel and client case records.
 
 ## Where it goes
 
@@ -25,7 +25,7 @@ Data from Google is used only to answer your questions. It isn't sold, used for 
 
 ## How long it's kept
 
-Until you delete it. Disconnecting Slack or Google deletes its copies and saved sign-in, and the next update clears them from the graph. Deleting your MyJumpStart folder removes everything else. Uninstalling doesn't delete that folder.
+Until you delete it. Disconnecting Slack or Google deletes its copies and saved sign-in, and the next update clears them from the graph. Disconnecting notes clears them from the graph and leaves the notes themselves alone. Deleting your MyJumpStart folder removes everything else. Uninstalling doesn't delete that folder.
 
 ## Children
 

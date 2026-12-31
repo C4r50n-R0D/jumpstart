@@ -7,6 +7,7 @@
   calendar/*.ics   calendar export
   documents/       .md .txt .docx .pdf
   rfps/            RFPs, RFIs, bids and grant calls, same formats
+  notes/           the person's notes, see notes.py
   payroll/         see payroll.py (never copied into the graph)
 """
 
@@ -90,7 +91,7 @@ class Importer:
         self.warnings: list[str] = []
 
     def run(self) -> dict:
-        self.store.clear_imported()
+        self.store.clear("import")
         self.store.set_meta("own_org", self.own_org)
         self.store.set_meta("profile", self.profile)
         self._org(self.profile["name"], self.own_domain)
@@ -102,7 +103,7 @@ class Importer:
             self.warnings.append(f"Skipped contacts.csv: {error}")
         for step in (self._mail, self._slack, self._calendar, self._documents):
             texts += step()
-        self._mentions(texts)
+        link_mentions(self.store, self.named, texts)
         if self.reused:
             self.warnings.append(f"{self.reused} emails carry the same message ID as another email but say something different, "
                                  "so both were kept. Check who sent each one.")
@@ -346,15 +347,28 @@ class Importer:
                 texts.append((id, text))
         return texts
 
-    def _mentions(self, texts: list[tuple[str, str]]) -> None:
-        # Single short words make false links, so only distinctive names count.
-        names = {n: id for n, id in self.named.items() if id != self.own_org and (" " in n or len(n) >= 6)}
-        if not names:
-            return
-        pattern = re.compile(r"\b(" + "|".join(map(re.escape, sorted(names, key=len, reverse=True))) + r")\b", re.I)
-        for id, text in texts:
-            for name in {m.lower() for m in pattern.findall(re.sub(r"\s+", " ", text))}:
-                self.store.link(id, "mentions", names[name])
+
+def link_mentions(store: Store, named: dict[str, str], texts: list[tuple[str, str]], origin: str = "import") -> None:
+    # Single short words make false links, so only distinctive names count.
+    own = store.meta("own_org")
+    starts: dict[str, list[str]] = {}  # first word -> names, longest first. One big pattern is slow with many contacts.
+    for name, id in named.items():
+        first = re.match(r"\w+", name)
+        if id != own and first and (" " in name or len(name) >= 6):
+            starts.setdefault(first[0], []).append(name)
+    for names in starts.values():
+        names.sort(key=len, reverse=True)
+    for id, text in texts:
+        text, done = " ".join(text.lower().split()), 0
+        for word in re.finditer(r"\w+", text):
+            if word.start() < done:
+                continue
+            for name in starts.get(word[0], ()):
+                end = word.start() + len(name)
+                if text.startswith(name, word.start()) and not re.match(r"\w\w", text[end - 1:end + 1]):
+                    store.link(id, "mentions", named[name], origin)
+                    done = end
+                    break
 
 
 # -- file reading ----------------------------------------------------------

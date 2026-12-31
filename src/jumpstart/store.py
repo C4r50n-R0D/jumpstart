@@ -1,7 +1,8 @@
 """The graph: things (nodes), how they connect (edges) and searchable text (chunks).
 
 Everything lives in one SQLite file inside the workspace. Rows imported from
-files are rebuilt on every sync. Rows a person asked for (engagements, tasks,
+files are rebuilt on every sync (origin 'import', or 'notes' for the person's
+notes, see notes.py). Rows a person asked for (engagements, tasks,
 opportunities) have origin 'user' and survive it.
 """
 
@@ -61,9 +62,9 @@ class Store:
 
     # -- writing -----------------------------------------------------------
 
-    def clear_imported(self) -> None:
+    def clear(self, origin: str) -> None:
         for table in ("nodes", "edges", "chunks"):
-            self.db.execute(f"DELETE FROM {table} WHERE origin = 'import'")
+            self.db.execute(f"DELETE FROM {table} WHERE origin = ?", (origin,))
 
     def put(self, id, type, name, date=None, source=None, origin="import", **props) -> str:
         self.db.execute(
@@ -110,6 +111,11 @@ class Store:
         if end:
             sql, args = sql + " AND substr(date,1,10) <= ?", args + [end]
         return [self._node(r) for r in self.db.execute(sql + " ORDER BY date, name", args)]
+
+    def names(self) -> dict[str, str]:
+        """Lowercase name -> id of every person and organization. A name two share goes to the organization."""
+        rows = self.db.execute("SELECT name, id FROM nodes WHERE type IN ('person','organization') ORDER BY type DESC, rowid DESC")
+        return {r["name"].lower(): r["id"] for r in rows}
 
     def counts(self) -> dict[str, int]:
         return dict(self.db.execute("SELECT type, count(*) FROM nodes GROUP BY type ORDER BY type").fetchall())

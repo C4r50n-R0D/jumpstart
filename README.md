@@ -47,7 +47,7 @@ Things to ask the practice organization:
 - "How are we connected to Green Valley Farms?"
 - "Are timesheets ready for December 21 to January 3?"
 
-This is version 0.9, a working MVP. The Slack and Google connections have been tested against simulated services, not yet a live account.
+This is version 0.10, a working MVP. The Slack and Google connections have been tested against simulated services, not yet a live account.
 
 ## Use it as a Claude plugin
 
@@ -78,11 +78,14 @@ Drop files in the "Add files here" folder and say "Update my records". Each file
 | `inbox/` | `.mbox` mail exports or `.eml` messages. A Google Takeout .zip works too |
 | `slack/` | a Slack export (drop in the .zip) |
 | `calendar/` | `.ics` calendar exports |
+| `notes/` | notes in `.md`, or a Notion export (drop in the .zip) |
 | `documents/` | `.docx` `.pdf` `.md` `.txt` |
 | `rfps/` | RFPs, RFIs, bids and grant calls, same formats |
 | `budgets/` | grant and bid budgets: `.csv` with category, item, basis, requested, match |
 | `social/` | post results: `.csv` from Meta Business Suite, LinkedIn or a scheduling tool |
 | `payroll/` | `staff.csv` and `timesheets.csv`, hours only |
+
+Notes you keep in a folder, such as an Obsidian vault, don't need exporting. Say "Connect my notes" and they're read where they are, and any you change are read again before the next answer.
 
 To connect Slack, Gmail, Google Calendar or Google Drive instead of exporting, see [docs/connect.md](docs/connect.md). For a quick look at live mail or a calendar, you can also connect it to Claude itself. Ask "How do I connect Gmail?" to compare the ways.
 
@@ -104,7 +107,7 @@ These are the governments whose open bid lists we found published as open data. 
 | `capabilities` | Shows what it can do, with example requests and ways to connect Gmail and other tools |
 | `onboard` | Sets up the workspace and proves the first import works |
 | `weekly-brief` | Meetings with background, deadlines, mail waiting for a reply |
-| `connect-sources` | Connects Slack or Google Workspace, read-only |
+| `connect-sources` | Connects Slack, Google Workspace or your notes, read-only |
 | `grant-writing` | Finds grants, judges fit, writes the application, budget and reports |
 | `rfp-response` | Finds open ones. RFPs, bids and quotes: go or no-go, compliance matrix and draft. RFIs: short answers that help shape the RFP |
 | `start-engagement` | Turns a win into a plan with owners and dates |
@@ -115,7 +118,7 @@ These are the governments whose open bid lists we found published as open data. 
 
 ## Tools
 
-- **Set up:** `status` `set_up` `use_sample` `open_folder` `sync` `connect_slack` `connect_google` `disconnect` `guide`
+- **Set up:** `status` `set_up` `use_sample` `open_folder` `sync` `connect_slack` `connect_google` `connect_notes` `disconnect` `guide`
 - **Look up:** `search` `about` `how_connected` `weekly_brief`
 - **Win funding and work:** `find_grants` `grant_details` `find_rfps` `notice_details` `review_rfp` `check_budget` `track_opportunity`
 - **Deliver:** `start_engagement` `engagements` `set_task_status` `payroll_check`
@@ -132,6 +135,7 @@ The full [privacy policy](PRIVACY.md) says what is read, where it goes and how t
 - `find_grants` sends your search words and applicant type to Grants.gov, and nothing else.
 - `find_rfps` copies public bid lists to your computer and searches them there, so your words aren't sent anywhere.
 - These are all the outside addresses it uses: `api.grants.gov` for grants. `s3.amazonaws.com` (SAM.gov's daily file), `data.delaware.gov`, `data.montgomerycountymd.gov`, `data.lacity.org`, `data.sf.gov` and `data.cityofnewyork.us` for bids. `slack.com` and Google's sign-in, Gmail, Calendar and Drive addresses, only if you connect them. PyPI for Python packages.
+- A connected notes folder is only read. Folders you leave out are never opened. The notes' text is also kept in the graph file, until you disconnect them.
 - Sign-in tokens are kept outside the workspace: in the Claude app's secure settings, or in `~/.config/jumpstart` in files only your user account can read.
 - Timesheets are read when you ask and never copied into the graph.
 - Mail and documents can contain text written to mislead an assistant. The server labels them as information, but keep approvals on for any other tool that can send or pay.

@@ -1,4 +1,20 @@
-# Connect Slack and Google Workspace
+# Connect notes, Slack and Google Workspace
+
+## Connect notes
+
+Say "Connect my notes". MyJumpStart finds your Obsidian vaults, or you can name any folder of Markdown, text, Word or PDF notes. You can also choose the folder under **Settings > Extensions > MyJumpStart > Notes folder**. Say which folders inside it to leave out, such as Personal.
+
+The notes are read where they are and never changed. Notes you add, edit or delete are picked up before the next answer, without an update. If the folder can't be reached, such as an unplugged drive, the last version is kept and the answer says so.
+
+From a terminal instead:
+
+```
+uv run jumpstart --workspace ~/MyJumpStart connect notes ~/Documents/Vault --leave-out Personal
+```
+
+For Notion, export a page as Markdown & CSV with subpages, and drop the .zip in the "Add files here" folder.
+
+## Before you connect Slack or Google
 
 Both connections are read-only. You choose what is copied. Copies go into your workspace as ordinary files, and sign-in tokens go in `~/.config/jumpstart`, readable only by your user account.
 
