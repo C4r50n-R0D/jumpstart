@@ -150,3 +150,10 @@ async def test_the_brief_uses_notes_as_background_but_rfp_evidence_does_not(call
     assert "2026-12-14 Hollis call" in names
     review = await call("review_rfp", document="hollis-cold-chain-grant.md")
     assert "note:" not in json.dumps(review)
+
+
+async def test_a_link_inside_a_table_is_kept(call, vault):  # noqa: F811
+    (vault / "Table.md").write_text("| Who | What |\n| --- | --- |\n| [[Mobile pantry\\|the van]] | theremin |")
+    await call("connect_notes", folder=str(vault))
+    hit = (await call("search", query="theremin"))["results"][0]
+    assert [x["name"] for x in hit["linked"]] == ["Mobile pantry"]

@@ -234,7 +234,7 @@ def _links(store: Store, notes: dict, names: dict[str, str]) -> None:
                 target = os.path.normpath(os.path.join(os.path.dirname(rel), unquote(path))).replace("\\", "/")
                 other = by_path.get((key, plain(target)))
             else:
-                wanted = re.sub(r"\.md$", "", plain(wiki.strip()))
+                wanted = re.sub(r"\.md$", "", plain(wiki.strip().rstrip("\\")))  # in a table, Obsidian writes [[Name\|shown]]
                 other = (by_path.get((key, wanted + ".md")) or by_name.get(wanted.rpartition("/")[2]) or names.get(wanted))
             if other:
                 store.link(id, "links to" if other.startswith("note:") else "mentions", other, origin="notes")

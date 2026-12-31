@@ -190,3 +190,46 @@ async def test_one_page_that_fails_does_not_stop_the_rest_and_a_cut_short_lookup
 def test_code_keeps_its_tags_and_layout_goes():
     text = '<callout icon="x">\n\tNote\n</callout>\n```html\n<table>\n```\n# Plan {toggle="true" color="red"}\n<mention-date start="2027-01-05" end="2027-01-06"/> 2 < 3'
     assert notion.readable(text) == "Note\n\n```html\n<table>\n```\n# Plan\n2027-01-05 to 2027-01-06 2 < 3"
+
+
+async def test_a_page_notion_cannot_send_is_named_and_the_older_ones_still_arrive(call, workspace, service, monkeypatch):  # noqa: F811
+    get = service.get
+    service.get = lambda url, **k: Reply({"message": "oops"}, status=500) if url.endswith(f"{A}/markdown") else get(url, **k)
+    await call("connect_notion")
+    result = await call("sync")
+    assert result["pulled"]["notion"]["pages"] == 2 and "Q1/Q2 plan" in result["warnings"][0]
+    assert found(await call("search", query="kazoo")) == ["Client"]
+
+
+async def test_an_outage_partway_stops_instead_of_trying_every_page(call, workspace, service):  # noqa: F811
+    for number in range(9):
+        service.write(f"{number}" * 32, f"Page {number}", "x")
+    get = service.get
+    service.get = lambda url, **k: Reply({}, status=503) if url.endswith("/markdown") else get(url, **k)
+    await call("connect_notion")
+    result = await call("sync")
+    assert "last copy was used" in result["warnings"][0] and len(result["warnings"]) == 1
+
+
+def test_calculated_columns_and_zero_are_kept():
+    page = {"properties": {
+        "ID": {"type": "unique_id", "unique_id": {"prefix": "BID", "number": 42}},
+        "Total": {"type": "rollup", "rollup": {"type": "number", "number": 0, "function": "sum"}},
+        "Owners": {"type": "rollup", "rollup": {"type": "array", "function": "show_original", "array": [
+            {"type": "people", "people": [{"name": "Helen Marsh"}]}, {"type": "title", "title": [{"plain_text": "Budget"}]}]}},
+        "Next": {"type": "rollup", "rollup": {"type": "date", "date": {"start": "2027-01-05", "end": None}, "function": "latest_date"}},
+        "Left": {"type": "number", "number": 0}, "Sum": {"type": "formula", "formula": {"type": "number", "number": 0}},
+        "Empty": {"type": "rollup", "rollup": {"type": "array", "array": [], "function": "show_original"}}}}
+    assert notion.properties(page) == ["ID: BID-42", "Total: 0", "Owners: Helen Marsh, Budget", "Next: 2027-01-05", "Left: 0", "Sum: 0"]
+
+
+def test_escapes_are_undone_outside_code():
+    assert notion.readable(r"\$5,000 \[quoted\] \~2 a\\b `x\$y`" + "\n```\n\\$1\n```") == r"$5,000 [quoted] ~2 a\b `x\$y`" + "\n```\n\\$1\n```"
+
+
+async def test_a_long_title_in_any_alphabet_fits_a_file_name(call, workspace, service):  # noqa: F811
+    service.write(A, "預" * 200, "zither")
+    await call("connect_notion")
+    assert (await call("sync"))["warnings"] == []
+    assert all(len(f.name.encode()) < 255 for f in (workspace / notion.FOLDER).iterdir())
+    assert found(await call("search", query="zither")) == ["預" * 200]

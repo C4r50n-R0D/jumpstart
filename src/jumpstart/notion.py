@@ -30,6 +30,7 @@ LONGEST = 100  # seconds one sync may spend, so the assistant doesn't give up on
 QUICK = 8  # seconds one lookup may spend
 EVERY = timedelta(minutes=5)
 ONE_AT_A_TIME = threading.Lock()
+GIVE_UP = 3  # pages in a row that fail mean Notion is down, not that the pages are odd
 clock = time.monotonic
 
 
@@ -65,7 +66,7 @@ class Notion:
             hint = {401: "The token isn't valid. Copy it again from the connection's Configuration tab in Notion into MyJumpStart's settings.",
                     403: "The connection needs the Read content capability. Turn it on in Notion.",
                     429: "Notion asked for a pause. Try again in a few minutes."}.get(reply.status_code, data.get("message", ""))
-            kind = PageProblem if reply.status_code < 500 and reply.status_code not in (401, 403, 429) else ConnectionProblem
+            kind = PageProblem if path.startswith("pages/") and reply.status_code not in (401, 403, 429) else ConnectionProblem
             raise kind(f"Notion refused a request (status {reply.status_code}). {hint}".strip())
         return data
 
@@ -96,7 +97,7 @@ class Notion:
                     whole = False
                     break
                 listed[plain_id(page["id"])] = page
-            left, warnings = 0, []
+            left, failed, warnings = 0, 0, []
             try:
                 for id, page in listed.items():
                     if self.current(id, page):
@@ -106,12 +107,19 @@ class Notion:
                         continue
                     try:
                         warnings += self.copy(id, page)
-                    except PageProblem as problem:
+                        failed = 0
+                    except (PageProblem, OSError) as problem:
+                        failed += 1
+                        if failed == GIVE_UP:
+                            raise ConnectionProblem(str(problem)) from problem
                         warnings.append(f"Skipped the Notion page {title_of(page)}. {problem}")
                 if whole:
                     for id in [i for i in self.pages if i not in listed]:
                         # Notion's search can miss a page for a while, so ask about the page itself before deleting its copy.
-                        page = self.call(f"pages/{id}", missing_ok=True)
+                        try:
+                            page = self.call(f"pages/{id}", missing_ok=True)
+                        except PageProblem:
+                            continue  # unsure, so its copy stays
                         if page is None or gone(page):
                             self.forget(id)
                 else:
@@ -127,6 +135,7 @@ class Notion:
     def pull_recent(self) -> None:
         """Copy only what was edited since the last look. The list starts with the last edited, so one request is often enough."""
         started, behind = clock(), self.index.get("behind", False)  # behind: the last look stopped partway
+        failed = 0
         try:
             for page in self.shared():
                 id = plain_id(page["id"]) if page else ""
@@ -139,8 +148,11 @@ class Notion:
                 self.index["behind"] = True
                 try:
                     self.copy(id, page)
-                except PageProblem:
-                    continue  # the next sync names it
+                    failed = 0
+                except (PageProblem, OSError) as problem:  # the next sync names it
+                    failed += 1
+                    if failed == GIVE_UP:
+                        raise ConnectionProblem(str(problem)) from problem
             self.index["behind"] = False
         finally:
             self.save()
@@ -159,7 +171,8 @@ class Notion:
         details = [f"notion: {page.get('url', '')}", *properties(page)]
         text = "---\n" + "\n".join(details) + f"\n---\n# {title}\n\n{readable(content.get('markdown', ''))}\n"
         safe = re.sub(r"[^\w .()-]", "_", title).strip(" .") or "Untitled"
-        name = f"{safe[:80]} {id}.md"
+        safe = safe[:80].encode()[:150].decode(errors="ignore")  # a file name holds 255 bytes, and most alphabets use 2 or 3 a letter
+        name = f"{safe} {id}.md"
         before = self.pages.get(id)
         if before and before["file"] != name:
             self.forget(id)
@@ -274,7 +287,7 @@ def shown(value) -> str:
         return "" if value is None else str(value)
     kind = value.get("type")
     inside = value.get(kind)
-    if kind in (None, "title", "files", "created_by", "last_edited_by", "created_time", "last_edited_time", "button") or inside in (None, "", [], False):
+    if kind in (None, "title", "files", "created_by", "last_edited_by", "created_time", "last_edited_time", "button") or inside is None or inside is False or inside in ("", []):
         return ""
     if kind == "rich_text":
         return rich(inside)
@@ -288,8 +301,15 @@ def shown(value) -> str:
         return " ".join(f"https://www.notion.so/{plain_id(x['id'])}" for x in inside)
     if kind == "checkbox":
         return "yes"
-    if kind == "formula":
-        return shown(inside) if inside.get("type") == "date" else str(inside.get(inside.get("type")) or "")
+    if kind == "unique_id":
+        number = inside.get("number")
+        return "" if number is None else f"{inside['prefix']}-{number}" if inside.get("prefix") else str(number)
+    if kind in ("formula", "rollup"):  # a value with a type of its own
+        return shown(inside)
+    if kind == "array":  # a rollup of several entries, which can be titles
+        return ", ".join(filter(None, (rich(x.get("title")) if x.get("type") == "title" else shown(x) for x in inside)))
+    if kind in ("place", "verification"):
+        return inside.get("name") or inside.get("state") or ""
     return str(inside) if isinstance(inside, (str, int, float)) else ""
 
 
@@ -309,4 +329,6 @@ def tidy(text: str) -> str:
     text = re.sub(r'<mention-date\b([^>]*)>', lambda m: " to ".join(re.findall(r'(?:start|end)="([^"]+)"', m[1])), text)
     text = re.sub(r"</t[dh]>\s*", " | ", text)
     text = re.sub(rf"</?(?:{TAGS})(?:\s[^>]*)?/?>", "", text)
-    return re.sub(r'[ \t]*\{(?:color|toggle)="[^}]*\}', "", text)
+    text = re.sub(r'[ \t]*(?<!\\)\{(?:color|toggle)="[^}]*\}', "", text)
+    # Notion puts a backslash before these characters, except in code.
+    return re.sub(r"(?<!\\)`[^`\n]*`|\\([\\*~`$\[\]<>{}|^])", lambda m: m[1] or m[0], text)
