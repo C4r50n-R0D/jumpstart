@@ -42,6 +42,7 @@ Things to ask the practice organization:
 - "Help us answer the home delivery RFI."
 - "Does our Hollis grant budget meet the foundation's rules?"
 - "How did our December posts do, and what should we post in January?"
+- "Design a post inviting volunteers to Saturday sorting shifts."
 - "Which support emails need an answer as of December 11, 2026?"
 - "How are we connected to Green Valley Farms?"
 - "Are timesheets ready for December 21 to January 3?"
@@ -50,7 +51,7 @@ This is version 0.9, a working MVP. The Slack and Google connections have been t
 
 ## Use it as a Claude plugin
 
-The plugin adds the ten skills to the same tools. It works in Claude Code, and in Cowork tasks that run on your own computer. You need [uv](https://docs.astral.sh/uv/getting-started/installation/) installed first, which the desktop installer above doesn't ask for. In web and phone chats only the skills load, so use the desktop installer for ordinary chats.
+The plugin adds the eleven skills to the same tools. It works in Claude Code, and in Cowork tasks that run on your own computer. You need [uv](https://docs.astral.sh/uv/getting-started/installation/) installed first, which the desktop installer above doesn't ask for. In web and phone chats only the skills load, so use the desktop installer for ordinary chats.
 
 In Claude Code:
 
@@ -109,6 +110,7 @@ These are the governments whose open bid lists we found published as open data. 
 | `start-engagement` | Turns a win into a plan with owners and dates |
 | `support-inbox` | Sorts support email by urgency, drafts replies from your approved answers, tracks what's open |
 | `social-media` | Reviews results, suggests posts from your own facts, keeps a content calendar |
+| `post-design` | Designs a post in your brand colors from the occasion, dates and details you give, with one to three extra versions to pick from |
 | `payroll-prep` | Finds timesheet problems before payroll |
 
 ## Tools

@@ -24,6 +24,7 @@ Goal: the person leaves with one request they can send right now. Keep it to one
 | Answer support email | "Which support emails need an answer first?" | Mail |
 | Start and track work | "We won the contract. Set up the plan." "What's late?" | The agreement or proposal |
 | Plan social posts | "How did our posts do last month, and what should we post next?" | A results export, or documents for ideas |
+| Design a post | "Design a post inviting volunteers to our welcome session." | Brand colors or a logo, plus the date, time and place |
 | Check timesheets | "Are timesheets ready for this pay period?" | Staff list and timesheets |
 | Look something up * | "What do we know about this funder?" "How are we connected to them?" | Contacts, mail or documents |
 
