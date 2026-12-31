@@ -31,6 +31,8 @@ You need the [Claude desktop app](https://claude.com/download) for Mac or Window
 
 Claude offers a made-up food pantry to practice on, or sets up your organization by asking a few questions. Then it opens a folder, and you drag in a few files. The first start needs the internet and can take a minute or two.
 
+At any time, ask "What can MyJumpStart do?" It lists each job with an example you can copy, and how to connect tools like Gmail.
+
 If double-clicking does nothing, open Claude's Settings, then Extensions, then Advanced settings, and choose Install Extension.
 
 Things to ask the practice organization:
@@ -44,11 +46,11 @@ Things to ask the practice organization:
 - "How are we connected to Green Valley Farms?"
 - "Are timesheets ready for December 21 to January 3?"
 
-This is version 0.7, a working MVP. The Slack and Google connections have been tested against simulated services, not yet a live account.
+This is version 0.9, a working MVP. The Slack and Google connections have been tested against simulated services, not yet a live account.
 
 ## Use it as a Claude plugin
 
-The plugin adds the nine skills to the same tools. It works in Claude Code, and in Cowork tasks that run on your own computer. You need [uv](https://docs.astral.sh/uv/getting-started/installation/) installed first, which the desktop installer above doesn't ask for. In web and phone chats only the skills load, so use the desktop installer for ordinary chats.
+The plugin adds the ten skills to the same tools. It works in Claude Code, and in Cowork tasks that run on your own computer. You need [uv](https://docs.astral.sh/uv/getting-started/installation/) installed first, which the desktop installer above doesn't ask for. In web and phone chats only the skills load, so use the desktop installer for ordinary chats.
 
 In Claude Code:
 
@@ -81,7 +83,7 @@ Drop files in the "Add files here" folder and say "Update my records". Each file
 | `social/` | post results: `.csv` from Meta Business Suite, LinkedIn or a scheduling tool |
 | `payroll/` | `staff.csv` and `timesheets.csv`, hours only |
 
-To connect Slack, Gmail, Google Calendar or Google Drive instead of exporting, see [docs/connect.md](docs/connect.md).
+To connect Slack, Gmail, Google Calendar or Google Drive instead of exporting, see [docs/connect.md](docs/connect.md). For a quick look at live mail or a calendar, you can also connect it to Claude itself. Ask "How do I connect Gmail?" to compare the ways.
 
 ## Where it looks for open RFPs and RFIs
 
@@ -98,6 +100,7 @@ These are the governments whose open bid lists we found published as open data. 
 
 | Skill | What it does |
 | --- | --- |
+| `capabilities` | Shows what it can do, with example requests and ways to connect Gmail and other tools |
 | `onboard` | Sets up the workspace and proves the first import works |
 | `weekly-brief` | Meetings with background, deadlines, mail waiting for a reply |
 | `connect-sources` | Connects Slack or Google Workspace, read-only |

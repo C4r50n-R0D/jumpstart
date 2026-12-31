@@ -2,9 +2,9 @@
   "manifest_version": "0.4",
   "name": "myjumpstart",
   "display_name": "MyJumpStart",
-  "version": "0.7.1",
+  "version": "0.9.0",
   "description": "A private map of your organization's work, for grants, RFPs, support email, weekly briefs and more",
-  "long_description": "MyJumpStart links your mail, calendar, contacts and documents on your own computer, so Claude can prepare your week, answer RFPs, write grants and plan posts from your real records.\n\nAfter you install it, start a new chat and say: **Help me get started with MyJumpStart.**\n\nEvery setting is optional. The first start needs an internet connection and can take a minute or two.",
+  "long_description": "MyJumpStart links your mail, calendar, contacts and documents on your own computer, so Claude can prepare your week, answer RFPs, write grants and plan posts from your real records.\n\nAfter you install it, start a new chat and say: **Help me get started with MyJumpStart.** To see everything it can do, ask: **What can MyJumpStart do?**\n\nEvery setting is optional. The first start needs an internet connection and can take a minute or two.",
   "author": {
     "name": "The MyJumpStart contributors"
   },
@@ -161,6 +161,11 @@
       "name": "get_started",
       "description": "Set up MyJumpStart, or try the sample organization",
       "text": "Help me get started with MyJumpStart. Check its status, then take me through setup one step at a time."
+    },
+    {
+      "name": "what_can_it_do",
+      "description": "See every job with an example request, and how to connect Gmail and other tools",
+      "text": "What can MyJumpStart do? Show me the jobs it can help with, an example request for each, and how to connect tools like Gmail, Google Calendar and Slack."
     }
   ],
   "user_config": {

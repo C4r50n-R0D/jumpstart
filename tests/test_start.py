@@ -145,6 +145,15 @@ async def test_every_guide_can_be_read_and_the_installer_lists_every_tool(call):
     assert manifest["version"] == plugin["version"] and f'version = "{plugin["version"]}"' in (ROOT / "pyproject.toml").read_text()
 
 
+async def test_people_can_ask_what_it_does(call):
+    manifest = json.loads((ROOT / "manifest.json").read_text())
+    offered = {p.name for p in (await call.client.list_prompts()).prompts}
+    assert offered == {p["name"] for p in manifest["prompts"]}
+    for prompt in manifest["prompts"]:
+        assert (await call.client.get_prompt(prompt["name"])).messages[0].content.text == prompt["text"]
+    assert "Gmail" in (await call("guide", job="capabilities"))["steps"]
+
+
 async def test_every_tool_has_a_title_and_says_what_it_may_change(call):
     for tool in (await call.client.list_tools()).tools:
         notes = tool.annotations

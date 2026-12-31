@@ -21,3 +21,4 @@ Goal: within one sitting, the person asks a real question about their organizati
    - Contacts: a .csv with columns name, email, organization, role
    - Mail: an .mbox export of one work label or the last six months, not a whole personal mailbox. A Google Takeout .zip works as it is.
    - Slack, Gmail, Google Calendar or Drive kept up to date: the `connect-sources` guide. It takes an administrator about 20 minutes, so don't start with it.
+9. Finish by telling them they can ask "What can MyJumpStart do?" at any time for every job, with examples and ways to connect their tools.
