@@ -1,4 +1,4 @@
-# Connect notes, Slack and Google Workspace
+# Connect notes, Notion, Slack and Google Workspace
 
 ## Connect notes
 
@@ -12,7 +12,21 @@ From a terminal instead:
 uv run jumpstart --workspace ~/MyJumpStart connect notes ~/Documents/Vault --leave-out Personal
 ```
 
-For Notion, export a page as Markdown & CSV with subpages, and drop the .zip in the "Add files here" folder.
+## Connect Notion
+
+You need to be a Workspace Owner in Notion. If you use it alone, you are. It takes about five minutes.
+
+1. Open Notion's developer portal at app.notion.com/developers/connections. Under **Build**, choose **Internal connections**, then **Create a new connection**. Name it MyJumpStart and pick your workspace.
+2. On its **Configuration** tab, leave only **Read content** on. Turn off updating and inserting content.
+3. On its **Content access** tab, choose **Edit access** and pick the pages and databases to share. Pages inside them are included. Leave out personal, health, HR and client case pages.
+4. Back on **Configuration**, copy the API token.
+5. In the Claude app, paste it under **Notion token** in MyJumpStart's settings (**Settings > Extensions > MyJumpStart**), then say "Connect my Notion".
+
+From a terminal instead, run this and paste the token when asked: `uv run jumpstart --workspace ~/MyJumpStart connect notion`
+
+It copies the text of each shared page and the columns of database entries, such as status and due date. Attached files, comments and meeting transcripts aren't copied. When you look something up, it asks Notion for pages edited since the last check, at most every five minutes. Newly shared older pages, and pages you removed, are picked up when you say "Update my records". Notion limits how fast pages can be read, so a first copy of several hundred can take a few updates.
+
+Without a connection, export a page as Markdown & CSV with subpages, and drop the .zip in the "Add files here" folder. That copy stays as it was on the export day.
 
 ## Before you connect Slack or Google
 

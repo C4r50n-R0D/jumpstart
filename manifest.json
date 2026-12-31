@@ -35,7 +35,8 @@
         "JUMPSTART_WORKSPACE": "${user_config.folder}",
         "JUMPSTART_SLACK_TOKEN": "${user_config.slack_token}",
         "JUMPSTART_GOOGLE_CLIENT": "${user_config.google_client}",
-        "JUMPSTART_NOTES": "${user_config.notes_folder}"
+        "JUMPSTART_NOTES": "${user_config.notes_folder}",
+        "JUMPSTART_NOTION_TOKEN": "${user_config.notion_token}"
       }
     }
   },
@@ -71,6 +72,10 @@
     {
       "name": "connect_google",
       "description": "Copies chosen Gmail labels, calendars and Drive folders, read-only"
+    },
+    {
+      "name": "connect_notion",
+      "description": "Copies the Notion pages you share with it, read-only"
     },
     {
       "name": "connect_notes",
@@ -184,6 +189,13 @@
       "type": "directory",
       "title": "Notes folder",
       "description": "Optional. A folder of notes, such as an Obsidian vault. After choosing it, tell Claude: Connect my notes.",
+      "required": false
+    },
+    "notion_token": {
+      "type": "string",
+      "title": "Notion token",
+      "description": "Optional. Skip this for now. Claude will tell you if you need it.",
+      "sensitive": true,
       "required": false
     },
     "slack_token": {

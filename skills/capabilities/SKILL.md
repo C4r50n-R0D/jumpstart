@@ -34,9 +34,9 @@ It drafts and checks. It never sends, submits, posts, signs or pays. Mention tha
 
 Ask which tool they use, then give only the ways that fit it. Start with the first that does the job.
 
-1. **Connect it to Claude itself.** Quickest: a few minutes. Next to the message box, press +, choose Connectors, pick Gmail, Google Calendar, Google Drive, Slack or Microsoft 365, and sign in. A workplace may need its administrator to allow it. Then they can say "Use my Gmail to show who's waiting for a reply." Claude reads there when asked, but MyJumpStart doesn't keep or link what it finds. This is Claude's own connection, and depending on the service it may be able to send or change things, so tell them to keep approvals on.
+1. **Connect it to Claude itself.** Quickest: a few minutes. Next to the message box, press +, choose Connectors, pick Gmail, Google Calendar, Google Drive, Slack, Notion or Microsoft 365, and sign in. A workplace may need its administrator to allow it. Then they can say "Use my Gmail to show who's waiting for a reply." Claude reads there when asked, but MyJumpStart doesn't keep or link what it finds. This is Claude's own connection, and depending on the service it may be able to send or change things, so tell them to keep approvals on.
 2. **Add an export.** * No administrator needed. Say "Open my folder", drag in a mail (.mbox), calendar (.ics), contacts (.csv) or Slack (.zip) export, then say "Update my records". It's kept and linked, but only as fresh as the export.
-3. **Connect it to MyJumpStart.** * For Gmail, Google Calendar, Google Drive and Slack. It takes an administrator about 20 minutes. It's read-only, copies only the labels, channels, calendars and folders they choose, and refreshes when they say "Update my records". Best for weekly use, because everything is linked. Use `connect-sources` to walk them through it.
+3. **Connect it to MyJumpStart.** * For Gmail, Google Calendar, Google Drive and Slack, which take an administrator about 20 minutes, and Notion, which takes a Workspace Owner about five. It's read-only, copies only the labels, channels, calendars, folders and pages they choose, and refreshes when they say "Update my records". Best for weekly use, because everything is linked. Use `connect-sources` to walk them through it.
 
 | Tool | Ways that work | Try after connecting |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ Ask which tool they use, then give only the ways that fit it. Start with the fir
 | Slack | 1, 2, 3 | "What did we promise in the programs channel this month?" |
 | Outlook and Microsoft 365 | 1, and 2 for calendar, contacts and .eml messages | "What's on my calendar this week?" |
 | Obsidian, or any folder of notes | Say "Connect my notes" * | "What did I write about our cold storage plan?" |
-| Notion | 1, and 2: a Markdown export (.zip) | "What do my notes say about this funder?" |
+| Notion | 1, 2 (a Markdown export, .zip), 3 | "What do my notes say about this funder?" |
 | Apple Notes | 2: one note at a time, exported as Markdown | "Which of my notes mention this client?" |
 | Facebook, Instagram, LinkedIn | 2: a results export | "Which posts worked best last month?" |
 | Payroll | Timesheets and a staff list as .csv, hours only | "Any missing hours before payroll?" |

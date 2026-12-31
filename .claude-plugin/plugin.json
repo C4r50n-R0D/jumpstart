@@ -27,6 +27,13 @@
       "description": "Optional. A folder of notes, such as an Obsidian vault. Then say: Connect my notes.",
       "default": ""
     },
+    "notion_token": {
+      "type": "string",
+      "title": "Notion token",
+      "description": "Optional. Leave blank until you connect Notion.",
+      "sensitive": true,
+      "default": ""
+    },
     "slack_token": {
       "type": "string",
       "title": "Slack bot token",
@@ -59,6 +66,7 @@
         "JUMPSTART_SLACK_TOKEN": "${user_config.slack_token}",
         "JUMPSTART_GOOGLE_CLIENT": "${user_config.google_client}",
         "JUMPSTART_NOTES": "${user_config.notes_folder}",
+        "JUMPSTART_NOTION_TOKEN": "${user_config.notion_token}",
         "UV_PROJECT_ENVIRONMENT": "${CLAUDE_PLUGIN_DATA}/venv"
       }
     }
@@ -79,6 +87,7 @@
       "data.sf.gov",
       "data.cityofnewyork.us",
       "slack.com",
+      "api.notion.com",
       "accounts.google.com",
       "oauth2.googleapis.com",
       "gmail.googleapis.com",

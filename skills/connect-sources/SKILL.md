@@ -15,12 +15,13 @@ This takes a minute and needs no administrator.
 
 1. Ask which app the notes are in, and whether any folder in it should be left out, such as Personal, health, HR or client cases.
 2. **Obsidian, or any folder of notes:** call `connect_notes` without a folder. If it lists vaults, ask which one. If it finds none, ask for the folder's location, or have them choose it under Notes folder in MyJumpStart's settings (Settings, then Extensions) and call it again. On a Mac, they may be asked to let Claude use that folder.
-3. **Notion:** in Notion, open the page to share, choose •••, then Export, then Markdown & CSV, and turn on Include subpages. Call `open_folder` and have them drag the .zip in as it is. This is a copy, so it stays as it was on the export day. A newer export replaces pages it has in common with the old one. Pages deleted in Notion stay until their old export folder is removed from the notes folder.
+3. **Notion:** the live connection is best, because edits show up by themselves. It takes about five minutes and needs a Workspace Owner. Take them through "Connect Notion" in the guide one step at a time. The token goes in MyJumpStart's settings, never in the chat. If someone pastes it in the chat, tell them to replace it in Notion. Then call `connect_notion`, read back a few of the page titles it returns so they can check nothing private was shared, and call `sync`. If `sync` says pages are still to be copied, call it again.
+   Without a Workspace Owner, use an export: open the page to share, choose •••, then Export, then Markdown & CSV, and turn on Include subpages. Call `open_folder` and have them drag the .zip in as it is. This is a copy, so it stays as it was on the export day. A newer export replaces pages it has in common with the old one. Pages deleted in Notion stay until their old export folder is removed from the notes folder.
 4. **Apple Notes:** open a note, choose File, then Export To, then Markdown, and save it in the notes folder inside the MyJumpStart folder. It's one note at a time, so suggest only the few that matter.
 5. **Google Docs notes:** connect their Drive folder, below. **Other apps:** export as Markdown, text, Word or PDF into the notes folder.
 6. Call `sync` and say how many notes arrived. Then prove it: `search` for something they remember writing, and show what that note is linked to.
 
-After that there's nothing to refresh by hand for a connected folder. Notes that were added, changed or deleted are picked up before the next answer. Names of people and organizations in a note link to them by themselves, and so do [[links]] between notes.
+After that there's nothing to refresh by hand for a connected folder. Notes that were added, changed or deleted are picked up before the next answer. In a connected Notion, edits are picked up within about five minutes, and pages newly shared or removed at the next `sync`. Names of people and organizations in a note link to them by themselves, and so do [[links]] between notes.
 
 Notes are private working notes. Say when a fact comes from one, and ask before using it in a proposal, post or reply.
 

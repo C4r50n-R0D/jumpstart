@@ -1,7 +1,7 @@
 """The person's own notes, read where they are and kept current in the graph.
 
 Two places are read: the workspace's notes/ folder, where a dropped Notion
-export lands, and one folder the person connects, such as an Obsidian vault.
+export and the pages copied by the Notion connection land, and one folder the person connects, such as an Obsidian vault.
 A connected folder is never copied, moved or changed.
 
 Rows made from notes have origin 'notes', so they can be rebuilt alone when a
@@ -21,6 +21,7 @@ from pathlib import Path
 from urllib.parse import unquote
 from zoneinfo import ZoneInfo
 
+from . import notion
 from .connect import ConnectionProblem, save_settings, setting, settings
 from .ingest import TEXT_TYPES, link_mentions, load_profile, read_document, split_text
 from .store import Store
@@ -31,6 +32,7 @@ PAGE_ID = re.compile(r"[ _-]([0-9a-f]{32})$")  # Notion ends each file name with
 FRONT = re.compile(r"\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.S)
 UNSEEN = re.compile(r"<!--.*?-->|%%.*?%%", re.S)  # comments a reader doesn't see, which a web clipping can carry
 LINK = re.compile(r"\[\[([^\]|#^\n]+)[^\]\n]*\]\]|\]\((?!\w+://)([^)\s]+\.md)(?:#[^)\s]*)?\)", re.I)
+NOTION = re.compile(r"\bnotion\.(?:so|com|site)/[^\s\"')>]*?([0-9a-f]{32})(?![0-9a-f])")
 DAY = re.compile(r"(?<!\d)(\d{4}-\d\d-\d\d)(?!\d)")
 
 
@@ -166,14 +168,20 @@ def refresh(store: Store, workspace: Path, force: bool = False) -> list[str]:
             continue
         page = PAGE_ID.search(file.stem)
         name = PAGE_ID.sub("", file.stem)
+        extra = {}
+        live = LIVE.match(text) if is_live(key, rel) else None
+        if live:
+            text = "---\n" + text[live.end():]
+            heading = re.search(r"^# (.+)", text, re.M)
+            name, extra = heading[1] if heading else name, {"url": live[1]}
         front = FRONT.match(text)
         stated = re.search(r"^(?:date|created)\s*:\s*(.+)$", front[1], re.M | re.I) if front else None
         date = day(stated[1]) if stated else None
         changed = datetime.fromtimestamp(file.stat().st_mtime, zone).date().isoformat()
-        id = store.put(f"note:{key}/{rel}", "note", name, date or day(file.stem), f"{label}/{rel}", origin="notes",
-                       **{"exported" if page else "modified": changed})
+        id = store.put(f"note:{key}/{rel}", "note", name, date or day(file.stem), f"Notion: {name}" if live else f"{label}/{rel}", origin="notes",
+                       **{"exported" if page and not live else "modified": changed}, **extra)
         if front:
-            text = f"{front[1]}\n\n{text[front.end():]}"
+            text = f"{front[1]}\n\n{text[front.end():]}".strip()
         for part in split_text(text) or [name]:  # an empty note can still be found by its name
             store.add_text(id, f"{name}\n{part}", origin="notes")
         texts.append((id, text))
@@ -186,23 +194,40 @@ def refresh(store: Store, workspace: Path, force: bool = False) -> list[str]:
     return warnings
 
 
+LIVE = re.compile(r"\A---\nnotion: (\S*)\n")  # how notion.py starts each page it copies
+
+
+def is_live(key: str, rel: str) -> bool:
+    return key == "own" and f"notes/{rel}".startswith(notion.FOLDER + "/")
+
+
 def newest(found: list[tuple]) -> list[tuple]:
-    """Two Notion exports hold the same page twice. Only the newer copy counts."""
+    """Two Notion exports hold the same page twice. Only the newer copy counts, and the
+    connection's copy counts before any export."""
+
+    def rank(item):
+        key, _, base, file = item
+        return is_live(key, file.relative_to(base).as_posix()), file.stat().st_mtime_ns
+
     latest: dict[str, tuple] = {}
     for item in found:
         page = PAGE_ID.search(item[3].stem)
         key = page[1] if page else str(item[3])
-        if key not in latest or item[3].stat().st_mtime_ns > latest[key][3].stat().st_mtime_ns:
+        if key not in latest or rank(item) > rank(latest[key]):
             latest[key] = item
     return list(latest.values())
 
 
 def _links(store: Store, notes: dict, names: dict[str, str]) -> None:
-    """[[Name]] and links to another note's file become links in the graph."""
+    """[[Name]] and links to another note's file or Notion page become links in the graph."""
     by_path = {(key, plain(rel)): id for (key, rel), (id, *_) in notes.items()}
     by_name: dict[str, str] = {}
-    for id, name, _ in notes.values():
+    by_page: dict[str, str] = {}
+    for (_, rel), (id, name, _) in notes.items():
         by_name.setdefault(plain(name), id)
+        page = PAGE_ID.search(rel.removesuffix(".md"))
+        if page:
+            by_page[page[1]] = id
     for (key, rel), (id, _, text) in notes.items():
         for wiki, path in LINK.findall(text):
             if path:
@@ -213,6 +238,9 @@ def _links(store: Store, notes: dict, names: dict[str, str]) -> None:
                 other = (by_path.get((key, wanted + ".md")) or by_name.get(wanted.rpartition("/")[2]) or names.get(wanted))
             if other:
                 store.link(id, "links to" if other.startswith("note:") else "mentions", other, origin="notes")
+        for page in NOTION.findall(text):
+            if page in by_page:
+                store.link(id, "links to", by_page[page], origin="notes")
 
 
 def day(text: str) -> str | None:
