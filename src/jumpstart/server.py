@@ -33,7 +33,7 @@ REMOVE = ToolAnnotations(read_only_hint=False, destructive_hint=True, open_world
 
 NodeType = Literal["person", "organization", "event", "message", "document"]
 Job = Literal["onboard", "weekly-brief", "rfp-response", "grant-writing", "start-engagement", "payroll-prep",
-              "social-media", "support-inbox", "connect-sources", "30-day-plan"]
+              "social-media", "post-design", "support-inbox", "connect-sources", "30-day-plan"]
 Applicant = Literal["nonprofit 501(c)(3)", "other nonprofit", "small business", "unrestricted"]
 
 
