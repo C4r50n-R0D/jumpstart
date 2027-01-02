@@ -20,5 +20,6 @@ Goal: within one sitting, the person asks a real question about their organizati
    - Calendar: an .ics export from their calendar's settings, dragged into the same folder
    - Contacts: a .csv with columns name, email, organization, role
    - Mail: an .mbox export of one work label or the last six months, not a whole personal mailbox. A Google Takeout .zip works as it is.
+   - Notes: an Obsidian vault or a folder of notes. Offer "Connect my notes", which takes a minute. Notion can be connected in about five minutes with the `connect-sources` guide.
    - Slack, Gmail, Google Calendar or Drive kept up to date: the `connect-sources` guide. It takes an administrator about 20 minutes, so don't start with it.
 9. Finish by telling them they can ask "What can MyJumpStart do?" at any time for every job, with examples and ways to connect their tools.

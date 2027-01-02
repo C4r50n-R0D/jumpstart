@@ -70,7 +70,7 @@ async def test_only_read_tools_are_marked_read_only(call):
     tools = (await call.client.list_tools()).tools
     writes = {t.name for t in tools if not t.annotations.read_only_hint}
     assert writes == {"sync", "update_support", "plan_post", "track_opportunity", "start_engagement", "set_task_status",
-                      "set_up", "use_sample", "open_folder", "connect_slack", "connect_google", "disconnect"}
+                      "set_up", "use_sample", "open_folder", "connect_slack", "connect_google", "connect_notes", "connect_notion", "disconnect"}
 
 
 async def test_people_link_to_mail_events_and_employer(call):

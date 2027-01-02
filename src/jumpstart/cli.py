@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import connect, start, work
+from . import connect, notes, notion, start, work
 from .ingest import ImportProblem, load_profile
 from .server import build, sync_workspace, workspace_from
 
@@ -22,7 +22,7 @@ def main() -> int:
     init.add_argument("--domain", default="", help="email domain, such as example.org")
     init.add_argument("--timezone", default="America/New_York")
     init.add_argument("--mission", default="")
-    add = commands.add_parser("connect", help="connect Slack or Google Workspace, read-only")
+    add = commands.add_parser("connect", help="connect Slack, Google Workspace, Notion or a notes folder, read-only")
     sources = add.add_subparsers(dest="source", required=True)
     slack = sources.add_parser("slack", help="copy chosen channels")
     slack.add_argument("--channel", action="append", required=True, help="channel name; repeat for more")
@@ -35,8 +35,12 @@ def main() -> int:
     google.add_argument("--drive-folder", action="append", default=[], help="Drive folder id for documents")
     google.add_argument("--rfp-folder", action="append", default=[], help="Drive folder id for RFPs and grant calls")
     google.add_argument("--days", type=int, default=180, help="how far back to copy mail")
+    sources.add_parser("notion", help="copy the pages shared with your Notion connection")
+    folder = sources.add_parser("notes", help="read a folder of notes, such as an Obsidian vault")
+    folder.add_argument("folder")
+    folder.add_argument("--leave-out", action="append", help="name of a folder inside it to skip; repeat for more")
     drop = commands.add_parser("disconnect", help="forget a sign-in and delete what it copied")
-    drop.add_argument("source", choices=("slack", "google"))
+    drop.add_argument("source", choices=("slack", "google", "notion", "notes"))
     commands.add_parser("sync", help="refresh connections and import the workspace")
     serve = commands.add_parser("serve", help="run the MCP server")
     serve.add_argument("--http", type=int, metavar="PORT",
@@ -64,6 +68,17 @@ def main() -> int:
                     connect.secret_file(workspace, "slack").unlink()
                     raise
                 print(f"Connected to {team}.")
+            elif args.source == "notion":
+                token = getpass.getpass("Notion token (not shown): ").strip()
+                connect.save_secret(workspace, "notion", {"token": token})
+                try:
+                    print(f"Connected to {notion.connect_notion(workspace)['workspace']}.")
+                except connect.ConnectionProblem:
+                    connect.secret_file(workspace, "notion").unlink()
+                    raise
+            elif args.source == "notes":
+                found = notes.connect_notes(workspace, args.folder, args.leave_out)
+                print(f"Connected {found['notes']} notes in {found['folder']}.")
             else:
                 chosen = {"mail_labels": args.mail_label, "calendars": args.calendar, "drive_folders": args.drive_folder,
                           "rfp_folders": args.rfp_folder, "days": args.days}
@@ -72,7 +87,8 @@ def main() -> int:
             print("Now run: jumpstart sync")
         elif args.command == "disconnect":
             connect.disconnect(workspace, args.source)
-            print(f"Forgot the {args.source.title()} sign-in and deleted its copies. Run sync to clear them from the "
+            print("Stopped reading that folder. The notes themselves weren't touched." if args.source == "notes" else
+                  f"Forgot the {args.source.title()} sign-in and deleted its copies. Run sync to clear them from the "
                   "graph, and remove the app in your account settings to end its access.")
         elif args.command == "sync":
             print(json.dumps(sync_workspace(workspace), indent=2))

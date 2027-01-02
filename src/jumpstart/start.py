@@ -10,13 +10,14 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
 from .ingest import CONTACT, TEXT_TYPES, ImportProblem, csv_text, load_profile, read_document
 
 ROOT = Path(__file__).resolve().parents[2]
-FOLDERS = ("inbox", "slack", "calendar", "documents", "rfps", "budgets", "social", "payroll")
+FOLDERS = ("inbox", "slack", "calendar", "documents", "rfps", "budgets", "social", "payroll", "notes")
 DROP = "Add files here"
 CALL = re.compile(r"\brf[piq]s?\b|requests? for (proposal|application|quot|information|qualification)|sources sought|"
                   r"invitations? (for|to) bid|requests? for bids?|\bnofo\b|notice of funding|grant (call|guidelines)|"
@@ -185,11 +186,13 @@ def unused(target: Path) -> Path:
 
 
 def unzip(workspace: Path, file: Path) -> str:
-    """Take the mail and calendars out of a Google Takeout, or the channels out of a Slack export."""
+    """Take the mail and calendars out of a Google Takeout, the channels out of a Slack export, or the pages out of a
+    Notion export or another zip of Markdown notes."""
     with zipfile.ZipFile(file) as archive:
         items = [i for i in archive.infolist() if not i.is_dir()]
         if sum(i.file_size for i in items) > MAX_UNZIPPED:
             raise ValueError("it is too large. Export fewer months or labels.")
+        notes = False
         slack = "users.json" in {i.filename for i in items}
         if slack:
             if (workspace / "slack" / "users.json").exists():
@@ -198,8 +201,10 @@ def unzip(workspace: Path, file: Path) -> str:
                       or re.fullmatch(r"[\w-][\w.-]*/[\w-]+\.json", i.filename)]
         else:
             wanted = [i for i in items if i.filename.lower().endswith((".mbox", ".ics"))]
-        if not wanted:
-            raise ValueError("it has no mail, calendar or Slack export inside. Unzip it and add the files you need.")
+        if not wanted and unzip_notes(workspace, archive, items, file.stem):
+            wanted, notes = [], True
+        elif not wanted:
+            raise ValueError("it has no mail, calendar, notes or Slack export inside. Unzip it and add the files you need.")
         for item in wanted:
             path = PurePosixPath(item.filename)
             if slack:
@@ -211,7 +216,33 @@ def unzip(workspace: Path, file: Path) -> str:
             with archive.open(item) as source, target.open("wb") as out:
                 shutil.copyfileobj(source, out)
     file.unlink()
-    return "slack" if slack else "inbox and calendar"
+    return "slack" if slack else "notes" if notes else "inbox and calendar"
+
+
+def unzip_notes(workspace: Path, archive: zipfile.ZipFile, items: list[zipfile.ZipInfo], name: str) -> int:
+    """Put the Markdown pages in their own folder under notes. Notion packs a large export as zips inside the zip."""
+    folder, count = unused(workspace / "notes" / name), 0
+    for item in items:
+        # Names Windows can't store are changed, and a path can't climb out of the folder.
+        parts = [re.sub(r'[<>:"|?*\\\x00-\x1f]', "_", p) for p in PurePosixPath(item.filename).parts if p not in ("..", "/")]
+        if any(p.startswith((".", "__MACOSX")) for p in parts):
+            continue
+        if item.filename.lower().endswith(".md"):
+            target = folder.joinpath(*parts)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with archive.open(item) as source, target.open("wb") as out:
+                shutil.copyfileobj(source, out)
+            count += 1
+        elif re.search(r"(^|/)ExportBlock-[^/]*\.zip$", item.filename):
+            with tempfile.TemporaryFile() as inner:
+                with archive.open(item) as source:
+                    shutil.copyfileobj(source, inner)
+                with zipfile.ZipFile(inner) as part:
+                    pages = [i for i in part.infolist() if not i.is_dir()]
+                    if sum(i.file_size for i in pages) > MAX_UNZIPPED:
+                        raise ValueError("it is too large. Export fewer pages.")
+                    count += unzip_notes(workspace, part, [i for i in pages if i.filename.lower().endswith(".md")], name)
+    return count
 
 
 # -- guides ------------------------------------------------------------------

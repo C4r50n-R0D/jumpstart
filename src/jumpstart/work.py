@@ -114,13 +114,13 @@ def brief(store: Store, workspace: Path, start: date, days: int) -> dict:
                 continue
             guests.append(person["name"] + (f" ({orgs[0]['name']})" if orgs else ""))
             for rel, item in store.neighbors(person["id"], ("sent", "sent to", "mentions")):
-                if item["type"] in ("message", "document") and (item.get("date") or "")[:10] <= start.isoformat():
+                if item["type"] in ("message", "document", "note") and (item.get("date") or "")[:10] <= start.isoformat():
                     context.setdefault(item["id"], item)
             for org in orgs:
                 for rel, item in store.neighbors(org["id"], ("mentions",)):
-                    if item["type"] == "document":
+                    if item["type"] == "document" or item["type"] == "note" and (item.get("date") or "")[:10] <= start.isoformat():
                         context.setdefault(item["id"], item)
-        recent = sorted(context.values(), key=lambda n: n.get("date") or "", reverse=True)
+        recent = sorted(context.values(), key=lambda n: n.get("date") or (n["type"] == "note" and n.get("modified")) or "", reverse=True)
         meetings.append({
             "title": event["name"], "when": event["date"], "where": event.get("location", ""),
             "guests": guests, "id": event["id"],

@@ -6,7 +6,7 @@ Thank you for helping. You don't need to write code: reports from people running
 
 - Follow [the 30-day guide](docs/accelerator.md) and report where you got stuck.
 - Improve a skill. Each one is a plain text file at `skills/<name>/SKILL.md`.
-- Add a source, such as Microsoft 365, or a file type.
+- Add a source, such as Microsoft 365 or Apple Notes, or a file type.
 - Add state, county or foundation grant sources that allow automated access.
 
 For a large change, open an issue first so we can agree on the approach.

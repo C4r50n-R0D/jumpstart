@@ -1,4 +1,4 @@
-"""Live, read-only connections to Slack and Google Workspace.
+"""Live, read-only connections to Slack and Google Workspace. Notion has its own file, notion.py.
 
 Each pull writes ordinary files into the workspace, in the same formats as a
 manual export, so there is one way into the graph and people can see exactly
@@ -45,6 +45,8 @@ SCOPES = {
 OWNED = {
     "slack": ("slack",),
     "google": ("inbox/google", "calendar/google.ics", "documents/google-drive", "rfps/google-drive"),
+    "notion": ("notes/notion-connection",),
+    "notes": (),  # read where they are, so there are no copies to delete
 }
 MAX_MESSAGES = 3000
 MAX_FILE = 20_000_000
@@ -98,8 +100,8 @@ def save_secret(workspace: Path, name: str, value: dict) -> None:
 
 
 def load_secret(workspace: Path, name: str) -> dict:
-    if name == "slack" and setting("JUMPSTART_SLACK_TOKEN"):
-        return {"token": setting("JUMPSTART_SLACK_TOKEN")}
+    if name in ("slack", "notion") and setting(f"JUMPSTART_{name.upper()}_TOKEN"):
+        return {"token": setting(f"JUMPSTART_{name.upper()}_TOKEN")}
     file = secret_file(workspace, name)
     if not file.exists():
         raise ConnectionProblem(f"Not signed in to {name.title()}. Connect {name.title()} again.")
@@ -120,11 +122,11 @@ def disconnect(workspace: Path, name: str) -> None:
     save_settings(workspace, name, None)
 
 
-def fetch(session, url: str, params: dict | None = None, tries: int = 5):
-    """GET with patience for rate limits and brief outages."""
+def fetch(session, url: str, params: dict | None = None, tries: int = 5, body: dict | None = None, timeout: int = 60):
+    """GET, or POST a search, with patience for rate limits and brief outages."""
     for attempt in range(tries):
         try:
-            reply = session.get(url, params=params, timeout=60)
+            reply = session.get(url, params=params, timeout=timeout) if body is None else session.post(url, json=body, timeout=timeout)
         except requests.RequestException as error:
             if attempt == tries - 1:
                 raise ConnectionProblem(f"No connection to {url.split('/')[2]}: {type(error).__name__}") from error
@@ -482,9 +484,13 @@ def prune(folder: Path, keep: set[str]) -> None:
 
 def pull_all(workspace: Path) -> tuple[dict, list[str]]:
     """Refresh every connection. A failure keeps the last copy and becomes a warning."""
+    from .notion import Notion
+
     pulled, warnings = {}, []
     for name, chosen in settings(workspace).items():
-        source = {"slack": Slack, "google": Google}.get(name)
+        if name == "notes":  # nothing to copy: see notes.py
+            continue
+        source = {"slack": Slack, "google": Google, "notion": Notion}.get(name)
         if not source:
             warnings.append(f"connections.json has an unknown connection: {name}")
             continue
